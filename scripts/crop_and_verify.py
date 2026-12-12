@@ -570,6 +570,378 @@ def cmd_crop(args: argparse.Namespace) -> None:
         sys.exit(f"Hata: {exc}")
 
 
+_VARAK_TOKEN_RE = re.compile(r"^\s*(?:vr\.?\s*|varak\s*)?(\d+)\s*([abAB])?\s*$")
+
+_CENSUS_SERIES: tuple[dict[str, Any], ...] = (
+    {
+        "id": "1831_ilk_nufus",
+        "title": "1831 İlk Nüfus Sayımı",
+        "fon": "BOA, NFS.d / D..CRD.d",
+        "start_year": 1831,
+        "end_year": 1831,
+        "arsiv_tarih": "H. 1246–1247",
+    },
+    {
+        "id": "1835_1838_imam_muhtar",
+        "title": "1835–1838 İmam-Muhtar Defterleri",
+        "fon": "BOA, A.{RSK.d",
+        "start_year": 1835,
+        "end_year": 1838,
+        "arsiv_tarih": "H. 1251–1254",
+    },
+    {
+        "id": "1840_1848_nufus",
+        "title": "1840–1848 Nüfus ve Yoklama Defterleri",
+        "fon": "BOA, NFS.d",
+        "start_year": 1840,
+        "end_year": 1848,
+        "arsiv_tarih": "H. 1256–1264",
+    },
+    {
+        "id": "1844_1845_temettuat",
+        "title": "1844–1845 Temettuat Defterleri",
+        "fon": "BOA, ML.VRD.TMT.d",
+        "start_year": 1844,
+        "end_year": 1845,
+        "arsiv_tarih": "H. 1260–1261",
+    },
+    {
+        "id": "1881_1905_esas_kutuk",
+        "title": "1881–1905 Sicill-i Nüfus Esas Kütükleri",
+        "fon": "Sicill-i Nüfus Atîk / NVİ",
+        "start_year": 1881,
+        "end_year": 1905,
+        "arsiv_tarih": "R. 1297–1321",
+    },
+)
+
+
+def _validate_positive_year(year: int, *, min_year: int = 1, max_year: int = 5000, label: str = "Yıl") -> int:
+    if isinstance(year, bool) or not isinstance(year, int):
+        raise ValueError(f"{label} tam sayı olmalıdır.")
+    if year < min_year or year > max_year:
+        raise ValueError(f"{label} {min_year} ile {max_year} arasında olmalıdır.")
+    return year
+
+
+def hicri_to_miladi(hicri_year: int) -> int:
+    """Hicrî (Kamerî) yılı deterministik olarak Milâdî (Gregoryen) yıla çevirir."""
+    y = _validate_positive_year(hicri_year, min_year=1, max_year=5000, label="Hicrî yıl")
+    return int(round(y * 0.970224 + 621.57))
+
+
+def rumi_to_miladi(rumi_year: int, *, jan_feb: bool = False) -> int:
+    """Rûmî (Malî) yılı Milâdî yıla çevirir (Mart–Aralık: +584, Ocak–Şubat: +585)."""
+    y = _validate_positive_year(rumi_year, min_year=1, max_year=5000, label="Rûmî yıl")
+    return y + (585 if bool(jan_feb) else 584)
+
+
+def miladi_to_arsiv(miladi_year: int) -> dict[str, int | str]:
+    """Milâdî yılı Osmanlı arşivlerinde kullanılan Hicrî ve Rûmî yıl karşılıklarına çevirir."""
+    y = _validate_positive_year(miladi_year, min_year=622, max_year=5000, label="Milâdî yıl")
+    hicri_yil = max(1, int(round((y - 621.57) / 0.970224)))
+    rumi_yil = y - 584
+    rumi_ocak_subat = y - 585
+    rumi_aralik = f"{rumi_ocak_subat}/{rumi_yil}" if rumi_yil > 0 else "Rûmî takvim öncesi"
+    return {
+        "miladi_yil": y,
+        "hicri_yil": hicri_yil,
+        "hicri_aralik": f"{max(1, hicri_yil - 1)}/{hicri_yil}",
+        "rumi_yil": rumi_yil,
+        "rumi_ocak_subat_yili": rumi_ocak_subat,
+        "rumi_aralik": rumi_aralik,
+    }
+
+
+def _normalize_calendar_scale(calendar: str) -> str:
+    norm = _tr_lower(calendar).strip()
+    norm = (
+        norm.replace("â", "a")
+        .replace("î", "i")
+        .replace("û", "u")
+        .replace("ı", "i")
+    )
+    if norm in {"miladi", "gregoryen", "gregorian", "m"}:
+        return "miladi"
+    if norm in {"hicri", "kameri", "hijri", "h"}:
+        return "hicri"
+    if norm in {"rumi", "mali", "r"}:
+        return "rumi"
+    raise ValueError(f"Desteklenmeyen takvim türü: {calendar!r} ('miladi', 'hicri' veya 'rumi' olmalıdır).")
+
+
+def _classify_ottoman_age_bracket(age: int) -> str:
+    if age < 0:
+        return "—"
+    if age < 12:
+        return "sabî (çocuk)"
+    if age <= 20:
+        return "şâb-ı emred / ter bıyıklı (genç)"
+    if age <= 40:
+        return "tüvânâ / kara-kumral sakallı (askerlik-çalışma çağı)"
+    if age <= 65:
+        return "müsinn / kır sakallı (orta-ileri yaş)"
+    return "ihtiyâr / ak sakallı / amelmânde"
+
+
+def expected_census_ages(
+    birth_year: int,
+    *,
+    calendar: str = "miladi",
+    death_year: int | None = None,
+    kutuk_wall_year: int = 1882,
+) -> dict[str, Any]:
+    """
+    Atanın doğum yılını (Milâdî, Rûmî veya Hicrî) alarak 1831 İlk Nüfus,
+    1835–38 İmam-Muhtar (`A.{RSK.d`), 1840–48 Nüfus (`NFS.d`),
+    1844–45 Temettuat (`ML.VRD.TMT.d`) ve 1881–1905 Esas Kütük serilerindeki
+    beklenen yaşlarını (`sinn ± 3`) ve 'Kütük Duvarı' öncesi Baba Adı stratejisini hesaplar.
+    """
+    scale = _normalize_calendar_scale(calendar)
+    wall = _validate_positive_year(kutuk_wall_year, min_year=1850, max_year=1950, label="Kütük Duvarı yılı")
+
+    if scale == "miladi":
+        birth_miladi = _validate_positive_year(birth_year, min_year=1300, max_year=2100, label="Milâdî doğum yılı")
+    elif scale == "hicri":
+        raw_h = _validate_positive_year(birth_year, min_year=700, max_year=1600, label="Hicrî doğum yılı")
+        birth_miladi = hicri_to_miladi(raw_h)
+    else:
+        raw_r = _validate_positive_year(birth_year, min_year=700, max_year=1600, label="Rûmî doğum yılı")
+        birth_miladi = rumi_to_miladi(raw_r)
+
+    arsiv = miladi_to_arsiv(birth_miladi)
+    birth_hicri = birth_year if scale == "hicri" else int(arsiv["hicri_yil"])
+    birth_rumi = birth_year if scale == "rumi" else int(arsiv["rumi_yil"])
+
+    death_miladi: int | None = None
+    if death_year is not None:
+        raw_d = _validate_positive_year(death_year, min_year=700, max_year=2100, label="Vefat yılı")
+        if scale == "hicri" and raw_d < 1600:
+            death_miladi = hicri_to_miladi(raw_d)
+        elif scale == "rumi" and raw_d < 1600:
+            death_miladi = rumi_to_miladi(raw_d)
+        else:
+            death_miladi = raw_d
+        if death_miladi < birth_miladi:
+            raise ValueError("Vefat yılı doğum yılından küçük olamaz.")
+
+    censuses: list[dict[str, Any]] = []
+    for series in _CENSUS_SERIES:
+        s_year = int(series["start_year"])
+        e_year = int(series["end_year"])
+        age_min = s_year - birth_miladi
+        age_max = e_year - birth_miladi
+
+        if age_max < 0:
+            status = "HENUZ_DOGMADI"
+            sinn_display = "Henüz doğmadı"
+            tol_display = "—"
+            eskal = "—"
+            guidance = "Bu defter serisinde henüz hayatta değildir; bir üst kuşağı (babasını/dedesini) arayın."
+        elif death_miladi is not None and death_miladi < s_year:
+            status = "VEFAT_ONCESI"
+            sinn_display = f"Vefat (~{death_miladi})"
+            tol_display = "—"
+            eskal = "fevt (vefat şerhi)"
+            guidance = (
+                "Sayımdan önce vefat etmiş: müstakil satır yerine yoklama 'fevt' şerhinde veya "
+                "hayattaki çocuğunun 'Baba Adı' (bin / veled-i) hanesinde aranmalıdır."
+            )
+        elif age_min > 95:
+            status = "BABA_ADI_HANESINDE_ARA"
+            sinn_display = f"({age_min}–{age_max} yaş; muhtemelen vefat)" if s_year != e_year else f"({age_min} yaş; muhtemelen vefat)"
+            tol_display = "—"
+            eskal = "muhtemelen müteveffa"
+            guidance = (
+                "95+ yaş sınırı aşıldığından müstakil satır açılmamış olma ihtimali yüksektir; "
+                "hayattaki evladının 'Baba Adı' hanesinde aranmalıdır."
+            )
+        else:
+            eff_min = max(0, age_min)
+            eff_max = age_max
+            if death_miladi is not None and death_miladi <= e_year:
+                eff_max = max(eff_min, death_miladi - birth_miladi)
+            status = "BEKLENEN_KAYIT"
+            sinn_display = f"{eff_min}" if eff_min == eff_max else f"{eff_min}–{eff_max}"
+            tol_low = max(0, eff_min - 3)
+            tol_high = eff_max + 3
+            tol_display = f"{tol_low}–{tol_high} (±3 taşra payı)"
+            mid_age = (eff_min + eff_max) // 2
+            eskal = _classify_ottoman_age_bracket(mid_age)
+            if series["id"] == "1844_1845_temettuat" and eff_max < 15:
+                guidance = "Çocuk yaşta olduğundan Temettuat'ta müstakil hane reisi olarak değil, babasının hanesi altında yer alır."
+            elif series["id"] == "1835_1838_imam_muhtar":
+                guidance = "Köy imamı, muhtar-ı evvel/sânî veya kâhya ise A.{RSK.d listesinde doğrudan kayıtlıdır."
+            else:
+                guidance = f"Defterde 'sinn {sinn_display}' ({tol_display}) civarında hane/nefer satırı olarak aranmalıdır."
+
+        censuses.append({
+            "id": series["id"],
+            "title": series["title"],
+            "fon": series["fon"],
+            "start_year": s_year,
+            "end_year": e_year,
+            "arsiv_tarih": series["arsiv_tarih"],
+            "expected_age_min": age_min,
+            "expected_age_max": age_max,
+            "sinn_display": sinn_display,
+            "tolerance_range": tol_display,
+            "eskal_donemi": eskal,
+            "status": status,
+            "search_guidance": guidance,
+        })
+
+    age_at_wall = wall - birth_miladi
+    died_before_wall = bool(death_miladi is not None and death_miladi < wall)
+    likely_deceased_before_wall = bool(died_before_wall or (death_miladi is None and age_at_wall >= 85))
+
+    if died_before_wall:
+        wall_note = (
+            f"KÜTÜK DUVARI ÖNCESİ VEFAT ({death_miladi} < {wall}): Bu ata Sicill-i Nüfus Esas Kütükleri "
+            f"tutulmadan önce vefat ettiği için e-Devlet soy ağacında müstakil satır olarak AÇILMAZ. "
+            f"Yalnızca çocuğunun 'Baba Adı' hanesinde görünür; kendisini bulmak için 1831–1848 NFS.d ve "
+            f"1844–1845 ML.VRD.TMT.d defterlerine inilmelidir."
+        )
+    elif likely_deceased_before_wall:
+        wall_note = (
+            f"KÜTÜK DUVARI UYARISI ({wall} yılında {age_at_wall} yaşında): İlk esas kütük sayımından önce "
+            f"vefat etmiş olma ihtimali çok yüksektir. e-Devlet kütüğünde müstakil satırı yoksa çocuğunun "
+            f"'Baba Adı' hanesinden hareketle 1831–1848 NFS.d ve 1844–1845 Temettuat defterlerinde aranmalıdır."
+        )
+    elif age_at_wall < 0:
+        wall_note = (
+            f"Kütük Duvarı ({wall}) sonrasında doğmuş ({birth_miladi}); esas kütükte doğum ('tevellüd') "
+            f"kaydıyla doğrudan yer alması beklenir."
+        )
+    else:
+        wall_note = (
+            f"Kütük Duvarı ({wall}) sırasında hayatta (~{age_at_wall} yaşında) olması beklenir; "
+            f"Sicill-i Nüfus Esas Kütüğünde müstakil satır olarak kayıtlı olmalıdır."
+        )
+
+    return {
+        "input_year": birth_year,
+        "input_calendar": scale,
+        "birth_miladi": birth_miladi,
+        "birth_hicri": birth_hicri,
+        "birth_rumi": birth_rumi,
+        "death_miladi": death_miladi,
+        "kutuk_duvari": {
+            "wall_year": wall,
+            "age_at_wall": age_at_wall,
+            "died_before_wall": died_before_wall,
+            "baba_adi_only": likely_deceased_before_wall,
+            "guidance": wall_note,
+        },
+        "censuses": censuses,
+    }
+
+
+def _parse_varak_token(raw_val: int | str, *, mi_per_varak: float = 1.0, label: str = "Varak") -> tuple[int, str, float]:
+    """'12', '12a', '12b', 'vr. 12b' ifadelerini (yaprak_no, yüz, efektif_birim) olarak ayrıştırır."""
+    if isinstance(raw_val, bool):
+        raise ValueError(f"{label} mantıksal (bool) değer olamaz.")
+    if isinstance(raw_val, int):
+        if raw_val < 1 or raw_val > 100_000:
+            raise ValueError(f"{label} 1 ile 100000 arasında olmalıdır.")
+        return raw_val, "", float(raw_val)
+    text = str(raw_val or "").strip()
+    m = _VARAK_TOKEN_RE.match(text)
+    if not m:
+        raise ValueError(f"Geçersiz {label} biçimi: {raw_val!r} (örn. '12', '12a' veya '12b' girin).")
+    leaf = int(m.group(1))
+    if leaf < 1 or leaf > 100_000:
+        raise ValueError(f"{label} 1 ile 100000 arasında olmalıdır.")
+    side = (m.group(2) or "").lower()
+    # Tek yüz çekimlerde (1 varak = 2 poz) 'b' arka yüzü yarım varak (+1 poz) kaydırır
+    effective = float(leaf) + (0.5 if (side == "b" and abs(mi_per_varak - 2.0) < 1e-6) else 0.0)
+    return leaf, side, effective
+
+
+def calc_mi_offset(
+    sample_varak: int | str,
+    sample_mi: int,
+    target_varak_start: int | str,
+    target_varak_end: int | str | None = None,
+    *,
+    mi_per_varak: float = 1.0,
+    margin: int = 1,
+    total_mi: int | None = None,
+) -> dict[str, Any]:
+    """
+    Fihristten veya örnek pozdan okunan (Varak <-> Dijital Poz `Mi`) çiftini kullanarak
+    hedef köy varaklarının tam e-Satış `Mi` indirme aralığını ve bütçe tasarrufunu hesaplar.
+    """
+    if isinstance(sample_mi, bool) or not isinstance(sample_mi, int) or sample_mi < 0 or sample_mi > 100_000:
+        raise ValueError("Örnek poz (sample_mi) 0 ile 100000 arasında bir tam sayı olmalıdır.")
+    if isinstance(mi_per_varak, bool) or not isinstance(mi_per_varak, (int, float)) or not math.isfinite(mi_per_varak):
+        raise ValueError("mi_per_varak geçerli bir sayı olmalıdır.")
+    mi_ratio = float(mi_per_varak)
+    if mi_ratio < 0.1 or mi_ratio > 10.0:
+        raise ValueError("mi_per_varak 0.1 ile 10.0 arasında olmalıdır.")
+    if isinstance(margin, bool) or not isinstance(margin, int) or margin < 0 or margin > 50:
+        raise ValueError("Güvenlik payı (margin) 0 ile 50 arasında bir tam sayı olmalıdır.")
+    if total_mi is not None:
+        if isinstance(total_mi, bool) or not isinstance(total_mi, int) or total_mi < 1 or total_mi > 100_000:
+            raise ValueError("Toplam poz sayısı (total_mi) 1 ile 100000 arasında bir tam sayı olmalıdır.")
+        if total_mi < sample_mi:
+            raise ValueError("Toplam poz sayısı (total_mi) örnek poz numarasından küçük olamaz.")
+
+    s_leaf, s_side, s_eff = _parse_varak_token(sample_varak, mi_per_varak=mi_ratio, label="Örnek varak")
+    t1_leaf, t1_side, t1_eff = _parse_varak_token(target_varak_start, mi_per_varak=mi_ratio, label="Hedef başlangıç varağı")
+    raw_end = target_varak_start if target_varak_end is None else target_varak_end
+    t2_leaf, t2_side, t2_eff = _parse_varak_token(raw_end, mi_per_varak=mi_ratio, label="Hedef bitiş varağı")
+
+    if t2_eff < t1_eff:
+        raise ValueError("Hedef bitiş varağı başlangıç varağından küçük olamaz.")
+
+    min_floor = 1 if sample_mi >= 1 else 0
+    offset = round(sample_mi - (s_eff * mi_ratio), 4)
+    if float(offset).is_integer():
+        offset_val: int | float = int(offset)
+    else:
+        offset_val = offset
+
+    exact_start = max(min_floor, int(round(sample_mi + (t1_eff - s_eff) * mi_ratio)))
+    exact_end = max(exact_start, int(round(sample_mi + (t2_eff - s_eff) * mi_ratio)))
+
+    if total_mi is not None:
+        exact_start = min(exact_start, total_mi)
+        exact_end = min(max(exact_start, exact_end), total_mi)
+
+    rec_start = max(min_floor, exact_start - margin)
+    rec_end = exact_end + margin
+    if total_mi is not None:
+        rec_end = min(total_mi, max(rec_start, rec_end))
+
+    exact_count = exact_end - exact_start + 1
+    rec_count = rec_end - rec_start + 1
+
+    comparison_total = total_mi if total_mi is not None else max(300, rec_end)
+    saved_frames = max(0, comparison_total - rec_count)
+    saved_percent = round((saved_frames / comparison_total) * 100.0, 1) if comparison_total > 0 else 0.0
+
+    return {
+        "sample_varak": f"{s_leaf}{s_side}",
+        "sample_mi": sample_mi,
+        "target_varak_start": f"{t1_leaf}{t1_side}",
+        "target_varak_end": f"{t2_leaf}{t2_side}",
+        "mi_per_varak": mi_ratio,
+        "offset": offset_val,
+        "margin": margin,
+        "exact_mi_start": exact_start,
+        "exact_mi_end": exact_end,
+        "exact_frame_count": exact_count,
+        "recommended_mi_start": rec_start,
+        "recommended_mi_end": rec_end,
+        "recommended_frame_count": rec_count,
+        "total_mi": total_mi,
+        "comparison_total_mi": comparison_total,
+        "saved_frames": saved_frames,
+        "saved_percent": saved_percent,
+    }
+
+
 def hicri_miladi_cevir(year: int) -> dict[str, int | str]:
     """
     Osmanlı Nüfus, Temettuat ve Tapu tahrir defterlerindeki Hicrî (Kamerî) ve
@@ -577,13 +949,13 @@ def hicri_miladi_cevir(year: int) -> dict[str, int | str]:
     - Hicrî -> Miladî: M ≈ H - floor(H / 33) + 622 (veya H * 0.970224 + 621.57)
     - Rumî  -> Miladî: M = R + 584 (1 Mart başlangıçlı malî yıl; Ocak-Şubat +585)
     """
-    if year <= 0:
+    if isinstance(year, bool) or not isinstance(year, int) or year <= 0:
         raise ValueError("Yıl pozitif bir tam sayı olmalıdır.")
-    hicri_to_miladi = int(round(year * 0.970224 + 621.57))
-    rumi_to_miladi = year + 584
+    h_to_m = hicri_to_miladi(year)
+    r_to_m = rumi_to_miladi(year)
     if year < 1500:
         donem_notu = (
-            f"1246-1261 (1830-1845) İlk Nüfus/Temettuat dönemi"
+            "1246-1261 (1830-1845) İlk Nüfus/Temettuat dönemi"
             if 1240 <= year <= 1265
             else "1293-1324 (1877-1908) Sicill-i Nüfus / İkinci Tahrir dönemi"
             if 1280 <= year <= 1335
@@ -591,30 +963,64 @@ def hicri_miladi_cevir(year: int) -> dict[str, int | str]:
         )
     else:
         donem_notu = "Miladî yıl girdisi (geriye dönüşüm için Hicrî ≈ M - 622 + floor((M - 622)/32))"
-    return {
+    out: dict[str, int | str] = {
         "girdi_yili": year,
-        "hicri_ise_miladi": hicri_to_miladi,
-        "hicri_aralik": f"{hicri_to_miladi - 1}/{hicri_to_miladi}",
-        "rumi_ise_miladi": rumi_to_miladi,
-        "rumi_mart_subat_aralik": f"{rumi_to_miladi}/{rumi_to_miladi + 1}",
+        "hicri_ise_miladi": h_to_m,
+        "hicri_aralik": f"{h_to_m - 1}/{h_to_m}",
+        "rumi_ise_miladi": r_to_m,
+        "rumi_mart_subat_aralik": f"{r_to_m}/{r_to_m + 1}",
         "donem_notu": donem_notu,
     }
+    if year >= 622:
+        rev = miladi_to_arsiv(year)
+        out["miladi_ise_hicri"] = rev["hicri_yil"]
+        out["miladi_ise_rumi"] = rev["rumi_yil"]
+    return out
 
 
 def cmd_calendar(args: argparse.Namespace) -> None:
+    scale_arg = getattr(args, "calendar", "auto") or "auto"
+    census_flag = bool(getattr(args, "census_ages", False))
+    death_year = getattr(args, "death_year", None)
+    kutuk_wall = getattr(args, "kutuk_wall", 1882) or 1882
+    out_fmt = getattr(args, "format", "text") or "text"
+
     try:
-        info = hicri_miladi_cevir(args.year)
+        info: dict[str, Any] = dict(hicri_miladi_cevir(args.year))
+        if getattr(args, "birth_age", None) is not None:
+            age = int(args.birth_age)
+            info["tahmini_dogum_miladi_hicriye_gore"] = int(info["hicri_ise_miladi"]) - age
+            info["tahmini_dogum_miladi_rumiye_gore"] = int(info["rumi_ise_miladi"]) - age
+
+        census_report: dict[str, Any] | None = None
+        if census_flag or death_year is not None or scale_arg != "auto":
+            effective_scale = (
+                scale_arg
+                if scale_arg != "auto"
+                else ("miladi" if args.year >= 1500 else "hicri")
+            )
+            census_report = expected_census_ages(
+                args.year,
+                calendar=effective_scale,
+                death_year=death_year,
+                kutuk_wall_year=kutuk_wall,
+            )
+            info["census_expectations"] = census_report
     except ValueError as exc:
         sys.exit(f"Hata: {exc}")
-    if getattr(args, "birth_age", None) is not None:
-        age = int(args.birth_age)
-        b_hicri = info["hicri_ise_miladi"] - age
-        b_rumi = info["rumi_ise_miladi"] - age
-        info["tahmini_dogum_miladi_hicriye_gore"] = b_hicri
-        info["tahmini_dogum_miladi_rumiye_gore"] = b_rumi
+
+    if out_fmt == "json":
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return
+
     print(f"=== Osmanlı Arşiv Takvim Dönüşümü (Yıl: {info['girdi_yili']}) ===")
     print(f"  Hicrî {info['girdi_yili']}  -> Miladî {info['hicri_ise_miladi']} ({info['hicri_aralik']})")
     print(f"  Rumî  {info['girdi_yili']}  -> Miladî {info['rumi_ise_miladi']} (Mart-Şubat: {info['rumi_mart_subat_aralik']})")
+    if args.year >= 1500 and "miladi_ise_hicri" in info:
+        print(
+            f"  Miladî {info['girdi_yili']} -> Hicrî {info['miladi_ise_hicri']} | "
+            f"Rumî {info['miladi_ise_rumi']}"
+        )
     print(f"  Dönem Notu : {info['donem_notu']}")
     if "tahmini_dogum_miladi_hicriye_gore" in info:
         print(
@@ -622,6 +1028,56 @@ def cmd_calendar(args: argparse.Namespace) -> None:
             f"Hicrî deftere göre ~{info['tahmini_dogum_miladi_hicriye_gore']}, "
             f"Rumî deftere göre ~{info['tahmini_dogum_miladi_rumiye_gore']}"
         )
+    if census_report is not None:
+        kd = census_report["kutuk_duvari"]
+        print(
+            f"\n=== Sayım Yaş Beklentisi (Doğum: M.{census_report['birth_miladi']} / "
+            f"H.{census_report['birth_hicri']} / R.{census_report['birth_rumi']}) ==="
+        )
+        print(f"  Kütük Duvarı ({kd['wall_year']}): {kd['guidance']}")
+        for c in census_report["censuses"]:
+            print(f"  - {c['title']} [{c['fon']}] -> Sinn: {c['sinn_display']} | {c['search_guidance']}")
+
+
+def cmd_mi_offset(args: argparse.Namespace) -> None:
+    try:
+        res = calc_mi_offset(
+            sample_varak=args.sample_varak,
+            sample_mi=args.sample_mi,
+            target_varak_start=args.target_start,
+            target_varak_end=args.target_end,
+            mi_per_varak=args.mi_per_varak,
+            margin=args.margin,
+            total_mi=args.total_mi,
+        )
+    except ValueError as exc:
+        sys.exit(f"Hata: {exc}")
+
+    if args.format == "json":
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return
+
+    sign = "+" if res["offset"] >= 0 else ""
+    print("=== Bütçe Koruyan Poz (Mi) <-> Varak (vr.) Ofset Hesabı ===")
+    print(
+        f"  Referans Eşleşme : vr. {res['sample_varak']} <-> Mi={res['sample_mi']} "
+        f"(Sabit Ofset: {sign}{res['offset']}, Oran: {res['mi_per_varak']} Mi/vr.)"
+    )
+    print(
+        f"  Hedef Varak      : vr. {res['target_varak_start']} - vr. {res['target_varak_end']}"
+    )
+    print(
+        f"  Tam İsabet Poz   : Mi={res['exact_mi_start']}..{res['exact_mi_end']} "
+        f"({res['exact_frame_count']} poz)"
+    )
+    print(
+        f"  Önerilen e-Satış : Mi={res['recommended_mi_start']}..{res['recommended_mi_end']} "
+        f"(±{res['margin']} güvenlik payıyla toplam {res['recommended_frame_count']} poz)"
+    )
+    print(
+        f"  Bütçe Tasarrufu  : {res['comparison_total_mi']} pozluk defter yerine "
+        f"{res['recommended_frame_count']} poz (%{res['saved_percent']} tasarruf, {res['saved_frames']} poz korundu)"
+    )
 
 
 def _generate_spelling_variants(term: str) -> list[str]:
@@ -1946,10 +2402,42 @@ def main() -> None:
     p_crp.add_argument("--nearest", action="store_true", help="Harf noktalarını keskin görmek için piksel (NEAREST) büyütme kullan")
     p_crp.set_defaults(func=cmd_crop)
 
-    p_cal = sub.add_parser("calendar", help="Hicrî veya Rumî defter yılını Miladî yıla çevirir (örn. --year 1293).")
-    p_cal.add_argument("--year", type=int, required=True, help="Defterdeki Hicrî veya Rumî yıl (örn. 1260, 1293, 1320)")
+    p_cal = sub.add_parser(
+        "calendar",
+        help="Çift yönlü Hicrî/Rûmî <-> Milâdî takvim dönüşümü ve 1831-1905 defter yaş beklentisi hesaplar.",
+    )
+    p_cal.add_argument("--year", type=int, required=True, help="Defter veya doğum yılı (örn. 1260, 1293, 1804)")
     p_cal.add_argument("--birth-age", type=int, default=None, help="Defterde yazan yaş (`sinn`) ile tahmini doğum yılını hesapla")
+    p_cal.add_argument(
+        "--calendar",
+        choices=["auto", "miladi", "hicri", "rumi"],
+        default="auto",
+        help="Girdi yılının takvim sistemi (--census-ages ile doğum yılı beklentisi için)",
+    )
+    p_cal.add_argument("--census-ages", action="store_true", help="1831-1905 arası 5 ana defter serisinde beklenen yaşları (`sinn`) hesapla")
+    p_cal.add_argument("--death-year", type=int, default=None, help="Varsa tahmini vefat yılı (Kütük Duvarı kontrolü için)")
+    p_cal.add_argument("--kutuk-wall", type=int, default=1882, help="Bölgesel Sicill-i Nüfus Kütük Duvarı yılı (varsayılan: 1882)")
+    p_cal.add_argument("--format", choices=["text", "json"], default="text", help="Çıktı biçimi (varsayılan: text)")
     p_cal.set_defaults(func=cmd_calendar)
+
+    p_mi = sub.add_parser(
+        "mi-offset",
+        help="Fihristteki örnek Varak <-> Poz (Mi) çiftinden hedef köy varaklarının tam e-Satış Mi aralığını hesaplar.",
+    )
+    p_mi.add_argument("--sample-varak", required=True, help="Örnek okunan varak numarası (örn. '5', '12a', '12b')")
+    p_mi.add_argument("--sample-mi", type=int, required=True, help="Örnek varağın dijital poz (`Mi`) karşılığı (örn. 9)")
+    p_mi.add_argument("--target-start", required=True, help="Hedef köy başlangıç varağı (örn. '29' veya '29a')")
+    p_mi.add_argument("--target-end", default=None, help="Hedef köy bitiş varağı (boş bırakılırsa başlangıç varağı alınır)")
+    p_mi.add_argument(
+        "--mi-per-varak",
+        type=float,
+        default=1.0,
+        help="1 varak başına poz oranı (standart çift sayfa defter=1.0, sayfa no=0.5, tek yüz=2.0)",
+    )
+    p_mi.add_argument("--margin", type=int, default=1, help="Baş ve sondan güvenlik pozu payı (varsayılan: 1)")
+    p_mi.add_argument("--total-mi", type=int, default=None, help="Defterin toplam poz sayısı (bütçe tasarruf hesabı için)")
+    p_mi.add_argument("--format", choices=["text", "json"], default="text", help="Çıktı biçimi (varsayılan: text)")
+    p_mi.set_defaults(func=cmd_mi_offset)
 
     p_qb = sub.add_parser("query-builder", help="Osmanlıca yer/şahıs imla varyantlarını ve DAB katalog arama sorgularını üretir.")
     p_qb.add_argument("--name", default="", help="Şahıs, baba adı veya sülale/lakap (örn. 'Mehmedoğlu', 'Kara')")

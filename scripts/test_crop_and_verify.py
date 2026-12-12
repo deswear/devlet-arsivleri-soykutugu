@@ -1,4 +1,6 @@
+import base64
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -32,11 +34,16 @@ from crop_and_verify import (
     _require_pil_image,
     build_archive_queries,
     build_lineage_mermaid,
+    calc_mi_offset,
     compute_safe_crop_box,
+    expected_census_ages,
     extract_zips_if_needed,
     format_citation_report_markdown,
     hicri_miladi_cevir,
+    hicri_to_miladi,
+    miladi_to_arsiv,
     open_image_safely,
+    rumi_to_miladi,
     sanitize_filename,
     sanitize_markdown_cell,
     sanitize_mermaid_label,
@@ -758,6 +765,27 @@ console.log('DAB_HELPERS_SECURITY_OK');
             cases = [
                 (["crop_and_verify.py", "calendar", "--year", "1293", "--birth-age", "35"], "1876"),
                 (
+                    ["crop_and_verify.py", "calendar", "--year", "1796", "--calendar", "miladi", "--census-ages", "--death-year", "1868"],
+                    "Baba Adı",
+                ),
+                (
+                    [
+                        "crop_and_verify.py",
+                        "mi-offset",
+                        "--sample-varak",
+                        "5",
+                        "--sample-mi",
+                        "9",
+                        "--target-start",
+                        "29",
+                        "--target-end",
+                        "33",
+                        "--total-mi",
+                        "320",
+                    ],
+                    "Mi=32..38",
+                ),
+                (
                     ["crop_and_verify.py", "query-builder", "--name", "Mehmedoğlu", "--place", "Muğla", "--year", "1293"],
                     "Mehmedzade",
                 ),
@@ -1151,5 +1179,327 @@ Büyük dedemiz Veli bin Hasan 1844 yılında Yakacık köyünde yaşamıştır.
             self.assertNotEqual(proc_trav.returncode, 0)
 
 
+class TestBidirectionalCalendarAndMiOffset(unittest.TestCase):
+    def test_hicri_rumi_miladi_bidirectional_conversions(self):
+        self.assertEqual(hicri_to_miladi(1247), 1831)
+        self.assertEqual(hicri_to_miladi(1256), 1840)
+        self.assertEqual(hicri_to_miladi(1260), 1844)
+        self.assertEqual(hicri_to_miladi(1293), 1876)
+        self.assertEqual(hicri_to_miladi(1322), 1904)
+
+        self.assertEqual(rumi_to_miladi(1260), 1844)
+        self.assertEqual(rumi_to_miladi(1297), 1881)
+        self.assertEqual(rumi_to_miladi(1320), 1904)
+        self.assertEqual(rumi_to_miladi(1320, jan_feb=True), 1905)
+
+        rev_1844 = miladi_to_arsiv(1844)
+        self.assertEqual(rev_1844["miladi_yil"], 1844)
+        self.assertEqual(rev_1844["hicri_yil"], 1260)
+        self.assertEqual(rev_1844["rumi_yil"], 1260)
+
+        rev_1904 = miladi_to_arsiv(1904)
+        self.assertEqual(rev_1904["hicri_yil"], 1322)
+        self.assertEqual(rev_1904["rumi_yil"], 1320)
+
+        for bad in (0, -5, True, False, "1260", 6000):
+            with self.assertRaises(ValueError):
+                hicri_to_miladi(bad)  # type: ignore[arg-type]
+            with self.assertRaises(ValueError):
+                rumi_to_miladi(bad)  # type: ignore[arg-type]
+        for bad_m in (621, 0, -100, True, "1844", 6000):
+            with self.assertRaises(ValueError):
+                miladi_to_arsiv(bad_m)  # type: ignore[arg-type]
+
+    def test_expected_census_ages_and_kutuk_duvari_logic(self):
+        # 1) Ancestor born 1796, died 1868 (before 1882 Kütük Duvarı) -> baba_adi_only=True
+        rep = expected_census_ages(1796, calendar="Milâdî", death_year=1868, kutuk_wall_year=1882)
+        self.assertEqual(rep["birth_miladi"], 1796)
+        self.assertEqual(rep["birth_hicri"], 1210)
+        self.assertTrue(rep["kutuk_duvari"]["died_before_wall"])
+        self.assertTrue(rep["kutuk_duvari"]["baba_adi_only"])
+        self.assertIn("Baba Adı", rep["kutuk_duvari"]["guidance"])
+
+        by_id = {c["id"]: c for c in rep["censuses"]}
+        self.assertEqual(set(by_id.keys()), {
+            "1831_ilk_nufus",
+            "1835_1838_imam_muhtar",
+            "1840_1848_nufus",
+            "1844_1845_temettuat",
+            "1881_1905_esas_kutuk",
+        })
+        self.assertEqual(by_id["1831_ilk_nufus"]["sinn_display"], "35")
+        self.assertEqual(by_id["1835_1838_imam_muhtar"]["sinn_display"], "39–42")
+        self.assertEqual(by_id["1840_1848_nufus"]["sinn_display"], "44–52")
+        self.assertEqual(by_id["1844_1845_temettuat"]["sinn_display"], "48–49")
+        self.assertEqual(by_id["1881_1905_esas_kutuk"]["status"], "VEFAT_ONCESI")
+        self.assertIn("Baba Adı", by_id["1881_1905_esas_kutuk"]["search_guidance"])
+
+        # 2) Hicrî input without explicit death year, born H.1255 (~1839) -> alive at 1882 Kütük Duvarı
+        rep_h = expected_census_ages(1255, calendar="Hicrî", kutuk_wall_year=1882)
+        self.assertEqual(rep_h["birth_miladi"], 1839)
+        self.assertFalse(rep_h["kutuk_duvari"]["baba_adi_only"])
+        by_id_h = {c["id"]: c for c in rep_h["censuses"]}
+        self.assertEqual(by_id_h["1831_ilk_nufus"]["status"], "HENUZ_DOGMADI")
+        self.assertEqual(by_id_h["1844_1845_temettuat"]["sinn_display"], "5–6")
+
+        # 3) Rûmî input born R.1200 (1784), no death year -> 98 at 1882 wall -> baba_adi_only=True
+        rep_r = expected_census_ages(1200, calendar="Rûmî", kutuk_wall_year=1882)
+        self.assertEqual(rep_r["birth_miladi"], 1784)
+        self.assertTrue(rep_r["kutuk_duvari"]["baba_adi_only"])
+
+        # Validation checks
+        with self.assertRaises(ValueError):
+            expected_census_ages(1840, calendar="miladi", death_year=1830)
+        with self.assertRaises(ValueError):
+            expected_census_ages(1840, calendar="julian")
+
+    def test_calc_mi_offset_spread_single_face_and_budget_protection(self):
+        # Standard spread register (1 varak = 1 poz)
+        res = calc_mi_offset(5, 9, 29, 33, mi_per_varak=1.0, margin=1, total_mi=320)
+        self.assertEqual(res["offset"], 4)
+        self.assertEqual(res["exact_mi_start"], 33)
+        self.assertEqual(res["exact_mi_end"], 37)
+        self.assertEqual(res["exact_frame_count"], 5)
+        self.assertEqual(res["recommended_mi_start"], 32)
+        self.assertEqual(res["recommended_mi_end"], 38)
+        self.assertEqual(res["recommended_frame_count"], 7)
+        self.assertEqual(res["saved_frames"], 313)
+        self.assertEqual(res["saved_percent"], 97.8)
+
+        # Single-face scan (1 varak = 2 poz, '10a' -> '12b')
+        res_single = calc_mi_offset("10a", 22, "12b", mi_per_varak=2.0, margin=0)
+        self.assertEqual(res_single["exact_mi_start"], 27)
+        self.assertEqual(res_single["exact_mi_end"], 27)
+
+        # Page-numbered fihrist (2 pages = 1 poz)
+        res_page = calc_mi_offset(10, 8, 50, 58, mi_per_varak=0.5, margin=1, total_mi=200)
+        self.assertEqual(res_page["exact_mi_start"], 28)
+        self.assertEqual(res_page["exact_mi_end"], 32)
+        self.assertEqual(res_page["recommended_mi_start"], 27)
+        self.assertEqual(res_page["recommended_mi_end"], 33)
+
+        # Invalid parameters rejected
+        with self.assertRaises(ValueError):
+            calc_mi_offset(5, 9, 33, 29)
+        with self.assertRaises(ValueError):
+            calc_mi_offset("bad_varak", 9, 20, 25)
+        with self.assertRaises(ValueError):
+            calc_mi_offset(5, 25, 30, 35, total_mi=10)
+        with self.assertRaises(ValueError):
+            calc_mi_offset(True, 9, 10, 12)  # type: ignore[arg-type]
+
+    def test_cli_extended_calendar_and_mi_offset_commands(self):
+        script = Path(__file__).parent / "crop_and_verify.py"
+
+        cal_proc = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                "calendar",
+                "--year",
+                "1796",
+                "--calendar",
+                "miladi",
+                "--census-ages",
+                "--death-year",
+                "1868",
+                "--format",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        cal_json = json.loads(cal_proc.stdout)
+        self.assertTrue(cal_json["census_expectations"]["kutuk_duvari"]["baba_adi_only"])
+        self.assertEqual(len(cal_json["census_expectations"]["censuses"]), 5)
+
+        mi_proc = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                "mi-offset",
+                "--sample-varak",
+                "12a",
+                "--sample-mi",
+                "16",
+                "--target-start",
+                "40a",
+                "--target-end",
+                "44b",
+                "--total-mi",
+                "300",
+                "--format",
+                "json",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        mi_json = json.loads(mi_proc.stdout)
+        self.assertEqual(mi_json["offset"], 4)
+        self.assertEqual(mi_json["exact_mi_start"], 44)
+        self.assertEqual(mi_json["exact_mi_end"], 48)
+        self.assertEqual(mi_json["recommended_mi_start"], 43)
+        self.assertEqual(mi_json["recommended_mi_end"], 49)
+
+
+class TestIndexHtmlSecereAtolyesiSecurityAndE2E(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.index_path = Path(__file__).resolve().parent.parent / "index.html"
+
+    def test_index_html_lf_normalized_and_strict_sha256_csp(self):
+        self.assertTrue(self.index_path.is_file(), "Depo kökünde index.html bulunamadı.")
+        raw_bytes = self.index_path.read_bytes()
+        self.assertNotIn(b"\r\n", raw_bytes, "index.html LF-normalize olmalı (CRLF yasak).")
+        html = raw_bytes.decode("utf-8")
+
+        csp_match = re.search(
+            r'<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"\s*>',
+            html,
+            flags=re.IGNORECASE,
+        )
+        self.assertIsNotNone(csp_match, "Content-Security-Policy meta etiketi eksik.")
+        csp = csp_match.group(1)
+
+        # Mandatory strict offline / zero-exfiltration directives
+        for required_directive in (
+            "default-src 'none'",
+            "connect-src 'none'",
+            "object-src 'none'",
+            "base-uri 'none'",
+            "form-action 'none'",
+        ):
+            self.assertIn(required_directive, csp)
+        self.assertNotIn("unsafe-inline", csp)
+        self.assertNotIn("unsafe-eval", csp)
+        self.assertNotIn("frame-ancestors", csp)
+
+        # Verify exact SHA-256 hashes of <style> and <script>
+        styles = re.findall(r"<style>(.*?)</style>", html, flags=re.DOTALL)
+        scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+        self.assertEqual(len(styles), 1, "Tek bir dahili <style> bloğu bulunmalıdır.")
+        self.assertEqual(len(scripts), 1, "Tek bir dahili <script> bloğu bulunmalıdır.")
+
+        expected_style_hash = "sha256-" + base64.b64encode(
+            hashlib.sha256(styles[0].encode("utf-8")).digest()
+        ).decode("ascii")
+        expected_script_hash = "sha256-" + base64.b64encode(
+            hashlib.sha256(scripts[0].encode("utf-8")).digest()
+        ).decode("ascii")
+
+        self.assertIn(f"style-src '{expected_style_hash}'", csp)
+        self.assertIn(f"script-src '{expected_script_hash}'", csp)
+
+    def test_index_html_zero_unsafe_sinks_inline_handlers_or_external_deps(self):
+        html = self.index_path.read_text(encoding="utf-8")
+
+        for forbidden_sink in (
+            "innerHTML",
+            "outerHTML",
+            "insertAdjacentHTML",
+            "document.write",
+            "eval(",
+            "new Function",
+            "XMLHttpRequest",
+            "WebSocket",
+            "sendBeacon",
+            "fetch(",
+        ):
+            self.assertNotIn(forbidden_sink, html, f"Yasaklı DOM/ağ ifadesi tespit edildi: {forbidden_sink}")
+
+        # Zero inline style="..." or JS .style. mutations or inline on*= event attributes
+        self.assertIsNone(re.search(r"\sstyle\s*=", html, flags=re.IGNORECASE))
+        self.assertIsNone(re.search(r"\.style\b", html))
+        self.assertIsNone(re.search(r"\son[a-z]+\s*=", html, flags=re.IGNORECASE))
+
+        # Zero external network URLs in src/href (only internal #section anchors or data:svg icon)
+        for attr_val in re.findall(r'\b(?:src|href)\s*=\s*"([^"]+)"', html, flags=re.IGNORECASE):
+            self.assertTrue(
+                attr_val.startswith("#") or attr_val.startswith("data:image/svg+xml,"),
+                f"Dış bağımlılık veya beklenmeyen bağlantı tespit edildi: {attr_val}",
+            )
+
+    def test_index_html_zero_personal_pii(self):
+        html = self.index_path.read_text(encoding="utf-8")
+        # No 11-digit Turkish ID numbers
+        self.assertIsNone(re.search(r"\b[1-9]\d{10}\b", html))
+        # No email addresses
+        self.assertIsNone(re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", html))
+        # No real personal family lineage names or usernames embedded as PII
+        lowered = crop_and_verify._tr_lower(html)
+        for forbidden_pii in ("berkehan", "budak", "çolak", "colak", "karabıyık", "karabiyik"):
+            self.assertIsNone(
+                re.search(rf"\b{re.escape(forbidden_pii)}\b", lowered),
+                f"Kişisel veri / PII şüphesi tespit edildi: {forbidden_pii}",
+            )
+
+    def test_index_html_playwright_headless_chromium_e2e(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("Playwright kurulu değil")
+
+        console_msgs: list[tuple[str, str]] = []
+        page_errors: list[str] = []
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            try:
+                page = browser.new_page()
+                page.on("console", lambda msg: console_msgs.append((msg.type, msg.text)))
+                page.on("pageerror", lambda err: page_errors.append(str(err)))
+                page.goto(self.index_path.as_uri(), wait_until="load")
+
+                # 1) Initial anonymous demo state & calendar
+                self.assertEqual(page.locator("#cal-census-tbody tr").count(), 5)
+                self.assertIn("Baba Adı", page.locator("#cal-kutuk-banner").inner_text())
+                self.assertGreaterEqual(page.locator("#lineage-svg rect").count(), 7)
+
+                # 2) Calendar switch (Hicrî 1220 -> Milâdî 1805)
+                page.select_option("#cal-scale", "hicri")
+                page.fill("#cal-birth-year", "1220")
+                page.fill("#cal-death-year", "")
+                page.click("#btn-calc-calendar")
+                self.assertEqual(page.locator("#stat-birth-miladi").inner_text(), "1805")
+
+                # 3) Generation math & Mi offset calculator
+                page.fill("#mi-sample-varak", "8")
+                page.fill("#mi-sample-mi", "13")
+                page.fill("#mi-target-start", "30")
+                page.fill("#mi-target-end", "34")
+                page.click("#btn-calc-mi")
+                self.assertIn("34 – 40", page.locator("#mi-result-output").inner_text())
+
+                # 4) Variant matrix & adding new verified ancestor node
+                page.fill("#var-place", "Karacapınar")
+                page.fill("#var-surname", "Demircioğulları")
+                page.click("#btn-calc-variants")
+                self.assertIn("Demircizâde", page.locator("#var-surname-chips").inner_text())
+
+                page.fill("#node-name", "Süleyman")
+                page.select_option("#node-parent-select", "N6")
+                page.fill("#node-birth", "1884")
+                page.fill("#node-source", "BOA, NFS.d. 9910, vr. 22a, Mi=27 (Kurgusal Demo)")
+                page.click("#btn-add-node")
+                self.assertIn("Süleyman", page.locator("#lineage-svg").text_content() or "")
+
+                # 5) Exports compatible with verify_citations
+                page.click("#btn-tab-markdown")
+                md_report = page.input_value("#export-textarea")
+                self.assertTrue(verify_citations(md_report, input_format="markdown")["compliant"])
+
+                page.click("#btn-tab-json")
+                json_report = page.input_value("#export-textarea")
+                self.assertTrue(verify_citations(json_report, input_format="json")["compliant"])
+            finally:
+                browser.close()
+
+        self.assertEqual(console_msgs, [], f"Tarayıcı konsol hatası/uyarısı: {console_msgs}")
+        self.assertEqual(page_errors, [], f"Sayfa çalışma zamanı hatası: {page_errors}")
+
+
 if __name__ == "__main__":
     unittest.main()
+
