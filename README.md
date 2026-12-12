@@ -4,6 +4,9 @@
 > Bu açık kaynaklı yapay zekâ becerisi (**Agent Skill**), şifrenizi hiçbir yere vermeden **T.C. Cumhurbaşkanlığı Devlet Arşivleri Başkanlığı Kataloğu** ve indirdiğiniz orijinal Osmanlıca el yazması defterler üzerinden **anne ve baba tarafı soy ağacınızı**, **köyünüzün eski adını ve tarihini** 1:1 piksel belge kesitleriyle **1500'lü yıllara kadar** kanıtlı biçimde indirmenizi sağlar.  
 > *Bu çalışma, **Said Sürücü**'nün seminerinden hareketle hazırlanmış ve geliştirilmiştir; ufuk açıcı katkıları için kendisine içtenlikle teşekkür ederiz.*
 
+> **Yeni — Tarayıcıda Sıfır Bağımlılıklı İnteraktif Atölye (`index.html`):**  
+> Kurulum yapmadan doğrudan **[`https://deswear.github.io/devlet-arsivleri-soykutugu/`](https://deswear.github.io/devlet-arsivleri-soykutugu/)** üzerinden veya depo kökündeki [`index.html`](./index.html) dosyasına çift tıklayarak çevrimdışı (%100 istemci taraflı, `connect-src 'none'` SHA-256 CSP korumalı) **Hicrî/Rûmî Yaş Beklentisi Motoru**, **Kuşak Matematiği**, **`Varak ↔ Poz (Mi)` Bütçe Hesaplayıcı**, **Osmanlıca Fonetik Varyant Matrisi** ve **Kanıtlı `SVG` Soy Ağacı + Dalga Raporu** atölyesini kullanabilirsiniz.
+
 ---
 
 ## İçindekiler
@@ -21,7 +24,8 @@
 6. [Defterde Karşılaşacağınız 15 Temel Osmanlıca Arşiv Kelimesi](#6-defterde-karşılaşacağınız-15-temel-osmanlıca-arşiv-kelimesi)
 7. [Göçmen ve Mübadil Aileler İçin Rehber (Balkanlar, Adalar, Girit ve Kafkasya)](#7-göçmen-ve-mübadil-aileler-için-rehber-balkanlar-adalar-girit-ve-kafkasya)
 8. [5 Adımda Hızlı Başlangıç ve Kopyala–Yapıştır Ana Prompt](#8-5-adımda-hızlı-başlangıç-ve-kopyalayapıştır-ana-prompt)
-9. [Paket Yapısı, Teşekkür ve Lisans](#9-paket-yapısı-teşekkür-ve-lisans)
+9. [İnteraktif Şecere Atölyesi (`index.html`) ve `crop_and_verify.py` CLI Komutları](#9-interaktif-şecere-atölyesi-indexhtml-ve-crop_and_verifypy-cli-komutları)
+10. [Paket Yapısı, Teşekkür ve Lisans](#10-paket-yapısı-teşekkür-ve-lisans)
 
 ---
 
@@ -226,10 +230,51 @@ Lütfen `devlet-arsivleri-soykutugu` becerisini etkinleştirerek tahmin yürütm
 
 ---
 
-## 9. Paket Yapısı, Teşekkür ve Lisans
+## 9. İnteraktif Şecere Atölyesi (`index.html`) ve `crop_and_verify.py` CLI Komutları
+
+### A. Tarayıcıda Sıfır Bağımlılıklı Web Atölyesi (`index.html`)
+
+Depo kökündeki [`index.html`](./index.html) (veya GitHub Pages üzerinde **`https://deswear.github.io/devlet-arsivleri-soykutugu/`**) hiçbir sunucu veya internet bağlantısı gerektirmeden çalışır (`default-src 'none'`, `connect-src 'none'`, SHA-256 `script-src` + `style-src` CSP korumalı; verileriniz tarayıcıdan dışarı çıkmaz):
+
+- **Çift Yönlü Hicrî / Rûmî ↔ Milâdî Takvim & Sayım Yaş Beklentisi Motoru:** Atanın doğum yılını girdiğinizde **1831 İlk Nüfus**, **1835–38 İmam-Muhtar (`A.{RSK.d`)**, **1840–48 Nüfus (`NFS.d`)**, **1844–45 Temettuat (`ML.VRD.TMT.d`)** ve **1881–1905 Esas Kütük** serilerinde beklenen `sinn` (yaş ±3 taşra payı) değerlerini ve **"Kütük Duvarı"** öncesi vefat durumlarında yalnızca çocuğunun *Baba Adı* hanesinde aranma kuralını otomatik hesaplar.
+- **Kuşak Matematiği (`15–55` Yaş Farkı & `+ΔYıl ± 3` Çapraz Sayım) + Bütçe Koruyan `Varak ↔ Poz (Mi)` Ofset Hesaplayıcı:** Baba-evlat biyolojik yaş farkını ve iki sayım arasındaki yaş artışını denetler; fihristteki örnek `Varak ↔ Mi` çiftinden hedef köyün nokta atışı e-Satış indirme aralığını hesaplayarak yüzlerce sayfalık defterin boşuna satın alınmasını önler.
+- **Osmanlıca Fonetik Varyant Matrisi & Kanıtlı `SVG` Soy Ağacı + Dalga Raporu Çıktısı:** Yer ve sülale adları için `k/g/ğ`, `t/d`, `b/p`, `c/ç` ve `-oğulları/-zâde/-gil/-uşağı` varyantlarını üretir; `[KESİN KANIT]`, `[GÜÇLÜ EŞLEŞME]`, `[İSİM İZİ]` rozetli canlı `SVG` şecere çizer ve tek tıkla `verify-citations` uyumlu **Markdown Dalga Raporu**, **Mermaid Kodu** ve **JSON** dışa aktarır.
+
+### B. Python CLI (`scripts/crop_and_verify.py`) Komut Örnekleri
+
+```bash
+# 1) Çift yönlü takvim dönüşümü ve 1831–1905 defter yaş beklentisi + Kütük Duvarı kontrolü
+python3 scripts/crop_and_verify.py calendar --year 1796 --calendar miladi --census-ages --death-year 1868
+
+# 2) Bütçe koruyan Fihrist Varak (vr.) <-> Dijital Poz (Mi) e-Satış indirme aralığı hesabı
+python3 scripts/crop_and_verify.py mi-offset --sample-varak 5 --sample-mi 9 --target-start 29 --target-end 33 --total-mi 320
+
+# 3) Osmanlıca yer / lakap varyantları ve DAB katalog arama sorguları üretimi
+python3 scripts/crop_and_verify.py query-builder --name "Demircioğulları" --place "Akçapınar" --year 1260
+
+# 4) Hane kayıtlarından kanıtlı Mermaid soy ağacı ve göç zaman çizelgesi üretimi
+python3 scripts/crop_and_verify.py lineage-tree --records-json kayitlar.json
+python3 scripts/crop_and_verify.py migration-map --records-json goc_kayitlari.json
+
+# 5) Dalga raporu veya JSON veri setinde 1:1 arşiv atıf doğrulaması (0 atıfsız iddia kontrolü)
+python3 scripts/crop_and_verify.py verify-citations --input dalga-1-secere-raporu.md --format markdown
+
+# 6) İndirilen .zip/.jpg defter pozlarını envanterleme, sağ/sol varak bölme ve 1:1 piksel kesiti alma
+python3 scripts/crop_and_verify.py inventory --input ./indirilen_defterler --output ./kesitler
+python3 scripts/crop_and_verify.py split --image ./indirilen_defterler/poz_14.jpg --output ./kesitler --bands
+python3 scripts/crop_and_verify.py crop --image ./kesitler/poz_14_R_full.jpg --box "0.10,0.20,0.85,0.42" --zoom 2.0 --nearest --output ./kesitler/hane_14_kanit.png
+
+# 7) Birim, güvenlik (CSP / Upload2Shell / XSS / PII) ve tarayıcı E2E testlerini çalıştırma
+python3 -m unittest discover -s scripts -p "test_*.py" -v
+```
+
+---
+
+## 10. Paket Yapısı, Teşekkür ve Lisans
 
 ```text
 devlet-arsivleri-soykutugu/
+├── index.html                                       # Sıfır bağımlılıklı, SHA-256 CSP korumalı İnteraktif Şecere Atölyesi
 ├── SKILL.md                                         # Yapay zekâ ajanları için ana beceri yönergesi
 ├── README.md                                        # Kurulum, metodoloji, resmi linkler ve kullanım kılavuzu
 ├── LICENSE                                          # MIT Açık Kaynak Lisansı
@@ -238,7 +283,8 @@ devlet-arsivleri-soykutugu/
 │   └── gocmen-ve-mubadil-rehberi.md                 # Balkanlar, Adalar, Girit ve Kafkasya göçmen/mübadil kılavuzu
 ├── scripts/
 │   ├── dab_helpers.js                               # Chrome DevTools MCP sıralı/WAF korumalı arama ve varak yardımcıları
-│   └── crop_and_verify.py                           # .zip/.jpg defterlerden varak bölme ve 1:1 piksel kesit alma aracı
+│   ├── crop_and_verify.py                           # Varak bölme, 1:1 kesit, takvim/yaş, Mi ofset, soy ağacı & atıf doğrulama CLI
+│   └── test_crop_and_verify.py                      # Birim, güvenlik (CSP/XSS/Upload2Shell/PII) ve Chromium E2E test paketi
 └── examples/
     └── ornek-kullanim-promptlari.md                 # 4 farklı senaryo için hazır kopyala-yapıştır istem şablonları
 ```

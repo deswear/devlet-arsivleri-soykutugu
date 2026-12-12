@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qkzd/RYMgfq2uY1krOJIZXh5ocHwu+ZR6yDEOq1lxG4='; style-src 'sha256-Rk2o3Dm4/LTOPHvIpTmoctYHGdD55QulCaCUHsoPk4U='; img-src 'self' data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi — Devlet Arşivleri Soykütüğü</title>
+  <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve 1831-1905 nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset hesaplayıcı, Osmanlıca fonetik varyant matrisi ve kanıtlı SVG soy ağacı atölyesi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-vellum: hsl(38, 34%, 95%);
+      --bg-paper: hsl(39, 40%, 98%);
+      --bg-recessed: hsl(36, 25%, 91%);
+      --bg-ink-wash: hsl(194, 30%, 94%);
+      --ink-primary: hsl(215, 32%, 15%);
+      --ink-secondary: hsl(215, 18%, 34%);
+      --ink-muted: hsl(215, 13%, 48%);
+      --border-subtle: hsl(34, 22%, 82%);
+      --border-strong: hsl(32, 24%, 68%);
+      --accent-seal: hsl(191, 56%, 24%);
+      --accent-seal-hover: hsl(191, 60%, 19%);
+      --accent-seal-soft: hsl(191, 38%, 92%);
+      --accent-rubric: hsl(6, 62%, 39%);
+      --accent-rubric-bg: hsl(6, 68%, 95%);
+      --accent-rubric-border: hsl(6, 48%, 76%);
+      --accent-ochre: hsl(34, 72%, 34%);
+      --accent-ochre-bg: hsl(38, 82%, 93%);
+      --accent-ochre-border: hsl(36, 58%, 72%);
+      --accent-forest: hsl(154, 48%, 25%);
+      --accent-forest-bg: hsl(152, 46%, 93%);
+      --accent-forest-border: hsl(152, 38%, 72%);
+      --accent-slate: hsl(212, 18%, 40%);
+      --accent-slate-bg: hsl(210, 24%, 93%);
+      --accent-slate-border: hsl(210, 20%, 76%);
+      --shadow-paper: 0 2px 6px hsla(30, 28%, 18%, 0.05), 0 10px 26px hsla(30, 28%, 18%, 0.06);
+      --shadow-inset: inset 0 1px 2px hsla(30, 25%, 18%, 0.06);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-vellum);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-image: radial-gradient(circle at 18% 0%, hsla(39, 55%, 99%, 0.85) 0%, transparent 58%),
+                        radial-gradient(circle at 88% 12%, hsla(191, 35%, 92%, 0.45) 0%, transparent 52%);
+      min-height: 100vh;
+    }
+
+    .atelier-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.75rem 1.35rem 3.5rem;
+    }
+
+    .atelier-header {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem 1.85rem;
+      box-shadow: var(--shadow-paper);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+
+    .header-copy {
+      max-width: 780px;
+    }
+
+    .eyebrow-line {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-seal);
+      margin: 0 0 0.45rem;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      margin: 0 0 0.55rem;
+      color: var(--ink-primary);
+    }
+
+    .header-lead {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.96rem;
+      max-width: 72ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.65rem;
+    }
+
+    .privacy-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: var(--accent-forest-bg);
+      color: var(--accent-forest);
+      border: 1px solid var(--accent-forest-border);
+      padding: 0.34rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .section-nav {
+      margin: 1.1rem 0 1.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .section-nav a {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      font-size: 0.87rem;
+      padding: 0.42rem 0.82rem;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .section-nav a:hover,
+    .section-nav a:focus-visible {
+      background: var(--accent-seal-soft);
+      color: var(--accent-seal);
+      outline: none;
+    }
+
+    .workbench-section {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.55rem 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-paper);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      margin: 0;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(290px, 380px) minmax(0, 1fr);
+      gap: 1.45rem;
+      align-items: start;
+    }
+
+    .equal-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.45rem;
+      align-items: start;
+    }
+
+    .sub-panel {
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .sub-panel h3 {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      margin: 0 0 0.35rem;
+      color: var(--ink-primary);
+    }
+
+    .panel-hint {
+      margin: 0 0 0.95rem;
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    label {
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      color: var(--ink-primary);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.65rem;
+      box-shadow: var(--shadow-inset);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-seal);
+      box-shadow: 0 0 0 3px hsla(191, 56%, 24%, 0.16);
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-seal);
+      color: hsl(40, 33%, 98%);
+      border-color: var(--accent-seal);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus-visible {
+      background: var(--accent-seal-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover,
+    .btn-secondary:focus-visible {
+      background: var(--bg-recessed);
+    }
+
+    .btn-danger {
+      background: var(--accent-rubric-bg);
+      color: var(--accent-rubric);
+      border-color: var(--accent-rubric-border);
+    }
+
+    .btn-danger:hover,
+    .btn-danger:focus-visible {
+      background: hsl(6, 65%, 90%);
+    }
+
+    .btn-small {
+      padding: 0.28rem 0.58rem;
+      font-size: 0.78rem;
+    }
+
+    .btn-tab-active {
+      background: var(--accent-seal);
+      color: hsl(40, 33%, 98%);
+      border-color: var(--accent-seal);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .stat-box {
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+
+    .stat-value {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 0.15rem;
+    }
+
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.89rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-vellum);
+    }
+
+    .callout-rubric {
+      background: var(--accent-rubric-bg);
+      border-color: var(--accent-rubric-border);
+      color: hsl(6, 58%, 28%);
+    }
+
+    .callout-forest {
+      background: var(--accent-forest-bg);
+      border-color: var(--accent-forest-border);
+      color: hsl(154, 52%, 20%);
+    }
+
+    .callout-ochre {
+      background: var(--accent-ochre-bg);
+      border-color: var(--accent-ochre-border);
+      color: hsl(32, 72%, 24%);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-recessed);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      font-size: 0.79rem;
+      letter-spacing: 0.02em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono-code {
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      color: var(--accent-seal);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.18rem 0.48rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-kesin {
+      background: var(--accent-forest-bg);
+      color: var(--accent-forest);
+      border-color: var(--accent-forest-border);
+    }
+
+    .badge-guclu {
+      background: var(--accent-ochre-bg);
+      color: var(--accent-ochre);
+      border-color: var(--accent-ochre-border);
+    }
+
+    .badge-isim {
+      background: var(--accent-slate-bg);
+      color: var(--accent-slate);
+      border-color: var(--accent-slate-border);
+    }
+
+    .badge-rubric {
+      background: var(--accent-rubric-bg);
+      color: var(--accent-rubric);
+      border-color: var(--accent-rubric-border);
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border-subtle);
+      margin: 1rem 0;
+    }
+
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.55rem;
+    }
+
+    meter {
+      width: 100%;
+      height: 1.1rem;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin: 0.45rem 0 0.85rem;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .query-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0;
+      display: grid;
+      gap: 0.42rem;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .query-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.38rem 0.62rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .svg-canvas-frame {
+      background: var(--bg-vellum);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: auto;
+      min-height: 360px;
+      max-height: 560px;
+      padding: 0.5rem;
+    }
+
+    .lineage-svg {
+      display: block;
+      min-width: 100%;
+      height: auto;
+    }
+
+    .svg-edge {
+      fill: none;
+      stroke: hsl(32, 22%, 56%);
+      stroke-width: 2;
+    }
+
+    .svg-edge-invalid {
+      fill: none;
+      stroke: hsl(6, 65%, 44%);
+      stroke-width: 2.4;
+      stroke-dasharray: 5 4;
+    }
+
+    .svg-edge-pill {
+      fill: hsl(39, 40%, 98%);
+      stroke: hsl(32, 24%, 68%);
+      stroke-width: 1;
+    }
+
+    .svg-edge-pill-invalid {
+      fill: hsl(6, 68%, 95%);
+      stroke: hsl(6, 52%, 62%);
+      stroke-width: 1.2;
+    }
+
+    .svg-edge-text {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10.5px;
+      fill: hsl(215, 22%, 28%);
+      font-weight: 600;
+    }
+
+    .svg-edge-text-invalid {
+      fill: hsl(6, 65%, 35%);
+    }
+
+    .svg-card-kesin {
+      fill: hsl(152, 46%, 96%);
+      stroke: hsl(154, 46%, 32%);
+      stroke-width: 1.8;
+    }
+
+    .svg-card-guclu {
+      fill: hsl(38, 82%, 96%);
+      stroke: hsl(34, 70%, 38%);
+      stroke-width: 1.8;
+    }
+
+    .svg-card-isim {
+      fill: hsl(210, 26%, 96%);
+      stroke: hsl(212, 18%, 46%);
+      stroke-width: 1.6;
+      stroke-dasharray: 5 3;
+    }
+
+    .svg-card-root {
+      fill: hsl(36, 30%, 92%);
+      stroke: hsl(32, 24%, 58%);
+      stroke-width: 1.4;
+      stroke-dasharray: 3 3;
+    }
+
+    .svg-name {
+      font-family: Georgia, serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      fill: hsl(215, 32%, 14%);
+    }
+
+    .svg-meta {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      fill: hsl(215, 18%, 32%);
+    }
+
+    .svg-source {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+      fill: hsl(191, 56%, 24%);
+    }
+
+    .svg-badge-kesin {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: hsl(154, 52%, 23%);
+    }
+
+    .svg-badge-guclu {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: hsl(34, 74%, 30%);
+    }
+
+    .svg-badge-isim {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      fill: hsl(212, 22%, 36%);
+    }
+
+    .export-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .export-textarea {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      min-height: 270px;
+      resize: vertical;
+      background: var(--bg-vellum);
+    }
+
+    .status-toast {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--accent-forest);
+      min-height: 1.2rem;
+    }
+
+    .atelier-footer {
+      margin-top: 2rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--ink-muted);
+      font-size: 0.83rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .top-gap-sm {
+      margin-top: 0.75rem;
+    }
+
+    .top-gap-md {
+      margin-top: 1.1rem;
+    }
+
+    @media (max-width: 980px) {
+      .two-col,
+      .equal-col {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .field-grid,
+      .stat-strip {
+        grid-template-columns: 1fr;
+      }
+      .atelier-shell {
+        padding: 1rem 0.85rem 2.5rem;
+      }
+      .workbench-section {
+        padding: 1.15rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atelier-shell">
+    <header class="atelier-header">
+      <div class="header-copy">
+        <p class="eyebrow-line">Osmanlı Arşivi Paleografi &amp; Kuşak Doğrulama Tezgâhı</p>
+        <h1>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi</h1>
+        <p class="header-lead">
+          e-Devlet <em>Kütük Duvarı</em> (1881–1905) öncesine inerken Hicrî/Rûmî yaş beklentilerini, kuşak tutarlılığını,
+          bütçe koruyan <code>Varak ↔ Poz (Mi)</code> indirme aralığını ve kanıt seviyeli (<code>[KESİN KANIT]</code>,
+          <code>[GÜÇLÜ EŞLEŞME]</code>, <code>[İSİM İZİ]</code>) soy ağacınızı tek ekranda doğrulayın.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="privacy-seal" id="privacy-indicator">%100 İstemci Taraflı · Veri Tarayıcıdan Çıkmaz</span>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-load-demo">Kurgusal Demo Verisini Yükle</button>
+          <button type="button" class="btn-secondary" id="btn-reset-all">Atölyeyi Sıfırla</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Atölye Bölümleri">
+      <a href="#sec-calendar">A. Takvim &amp; Sayım Yaş Beklentisi</a>
+      <a href="#sec-math-mi">B. Kuşak Matematiği &amp; Poz (Mi) Ofset</a>
+      <a href="#sec-variants-tree">C. Fonetik Varyant &amp; Kanıtlı Soy Ağacı (SVG)</a>
+      <a href="#sec-export">D. Dalga Raporu &amp; Mermaid / JSON Çıktısı</a>
+    </nav>
+
+    <main>
+      <!-- BÖLÜM A: TAKVİM & SAYIM YAŞ BEKLENTİSİ MOTORU -->
+      <section class="workbench-section" id="sec-calendar" aria-labelledby="heading-calendar">
+        <div class="section-head">
+          <h2 id="heading-calendar">A. Çift Yönlü Hicrî / Rûmî ↔ Milâdî Takvim &amp; Sayım Yaş Beklentisi Motoru</h2>
+          <span class="section-code">1831 İlk Nüfus · A.{RSK.d · NFS.d · ML.VRD.TMT.d · Esas Kütük</span>
+        </div>
+
+        <div class="two-col">
+          <div class="sub-panel" role="region" aria-label="Takvim Girdileri">
+            <h3>Atanın Doğum &amp; Kütük Duvarı Bilgisi</h3>
+            <p class="panel-hint">En eski bilinen atanın doğum yılını girin; 5 temel defter serisinde kaç yaşında (<code>sinn</code>) aranacağını görün.</p>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="cal-birth-year">Doğum Yılı</label>
+                <input type="number" id="cal-birth-year" min="700" max="2026" value="1796">
+              </div>
+              <div class="field">
+                <label for="cal-scale">Girdi Takvimi</label>
+                <select id="cal-scale">
+                  <option value="miladi" selected>Milâdî (Gregoryen)</option>
+                  <option value="hicri">Hicrî (Kamerî)</option>
+                  <option value="rumi">Rûmî (Malî)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cal-death-year">Vefat Yılı (Opsiyonel)</label>
+                <input type="number" id="cal-death-year" min="700" max="2026" value="1868" placeholder="Örn. 1868">
+              </div>
+              <div class="field">
+                <label for="cal-kutuk-wall">Kütük Duvarı Yılı</label>
+                <select id="cal-kutuk-wall">
+                  <option value="1882" selected>1881–83 (R. 1297 İlk Esas Kütük)</option>
+                  <option value="1904">1904–05 (R. 1320 İkinci Tahrir)</option>
+                  <option value="1914">1914+ (Yangın / İşgal Sonrası Yenileme)</option>
+                </select>
+              </div>
+              <div class="field field-full">
+                <button type="button" class="btn-primary" id="btn-calc-calendar">Takvim &amp; Defter Yaşlarını Hesapla</button>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <h3>Hızlı Defter Tarih / Sene Çevirici</h3>
+            <p class="panel-hint">Defterde yazan yılı (örn. <code>1256</code>, <code>1260</code>, <code>1293</code> veya <code>[1]256</code> için <code>256</code>) anında çevirin.</p>
+            <div class="field-grid">
+              <div class="field">
+                <label for="doc-raw-year">Defterde Okunan Sene</label>
+                <input type="number" id="doc-raw-year" min="100" max="2100" value="1260">
+              </div>
+              <div class="field">
+                <label for="doc-raw-age">Kayıtlı Yaş (Sinn, Ops.)</label>
+                <input type="number" id="doc-raw-age" min="0" max="130" value="48">
+              </div>
+            </div>
+            <div class="callout top-gap-sm" id="doc-quick-output" aria-live="polite"></div>
+          </div>
+
+          <div>
+            <div class="stat-strip" id="cal-equivalents" aria-live="polite">
+              <div class="stat-box">
+                <span class="stat-label">Milâdî Doğum</span>
+                <span class="stat-value" id="stat-birth-miladi">—</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Hicrî (Kamerî)</span>
+                <span class="stat-value" id="stat-birth-hicri">—</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Rûmî (Malî)</span>
+                <span class="stat-value" id="stat-birth-rumi">—</span>
+              </div>
+            </div>
+
+            <div class="callout" id="cal-kutuk-banner" aria-live="polite"></div>
+
+            <div class="table-wrap">
+              <table aria-label="Defter Serilerine Göre Beklenen Yaş Tablosu">
+                <thead>
+                  <tr>
+                    <th>Defter Serisi &amp; Fon Kodu</th>
+                    <th>Dönem</th>
+                    <th>Beklenen Sinn (±3 Pay)</th>
+                    <th>Eşkâl / Çağ</th>
+                    <th>Arama Stratejisi</th>
+                  </tr>
+                </thead>
+                <tbody id="cal-census-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÖLÜM B: KUŞAK MATEMATİĞİ & POZ (Mi) OFSET HESAPLAYICI -->
+      <section class="workbench-section" id="sec-math-mi" aria-labelledby="heading-math-mi">
+        <div class="section-head">
+          <h2 id="heading-math-mi">B. Kuşak Matematiği (15–55 Yaş &amp; +ΔYıl ± 3) ve Bütçe Koruyan Poz (Mi) ↔ Varak Ofset Aracı</h2>
+          <span class="section-code">Biyolojik Kuşak Denetimi · Önce Fihrist → Nokta Atışı e-Satış</span>
+        </div>
+
+        <div class="equal-col">
+          <!-- B1: Kuşak Matematiği -->
+          <div class="sub-panel" id="panel-kusak" role="region" aria-label="Kuşak Matematiği Denetçisi">
+            <h3>1. Baba–Evlat Kuşak Farkı &amp; Çapraz Sayım (+ΔYıl ± 3)</h3>
+            <p class="panel-hint">15–55 yaş dışı baba-evlat eşleşmelerini ve sayımlar arası yaş sapmalarını otomatik yakalar.</p>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="gen-father-birth">Baba Doğum Yılı (Milâdî)</label>
+                <input type="number" id="gen-father-birth" min="1300" max="2026" value="1796">
+              </div>
+              <div class="field">
+                <label for="gen-child-birth">Evlat Doğum Yılı (Milâdî)</label>
+                <input type="number" id="gen-child-birth" min="1300" max="2026" value="1824">
+              </div>
+              <div class="field">
+                <label for="gen-c1-year">1. Sayım Yılı (Örn. 1834)</label>
+                <input type="number" id="gen-c1-year" min="1450" max="1950" value="1834">
+              </div>
+              <div class="field">
+                <label for="gen-c1-age">1. Sayımda Yazılı Sinn (Yaş)</label>
+                <input type="number" id="gen-c1-age" min="0" max="130" value="10">
+              </div>
+              <div class="field">
+                <label for="gen-c2-year">2. Sayım Yılı (Örn. 1844)</label>
+                <input type="number" id="gen-c2-year" min="1450" max="1950" value="1844">
+              </div>
+              <div class="field">
+                <label for="gen-c2-age">2. Sayımda Yazılı Sinn (Yaş)</label>
+                <input type="number" id="gen-c2-age" min="0" max="130" value="21">
+              </div>
+              <div class="field field-full">
+                <button type="button" class="btn-primary" id="btn-calc-gen">Kuşak &amp; Çapraz Sayım Tutarlılığını Denetle</button>
+              </div>
+            </div>
+
+            <div class="callout top-gap-sm" id="gen-gap-output" aria-live="polite"></div>
+            <div class="callout" id="gen-cross-output" aria-live="polite"></div>
+          </div>
+
+          <!-- B2: Mi <-> Varak Ofset Hesaplayıcı -->
+          <div class="sub-panel" id="panel-mi-offset" role="region" aria-label="Poz Mi ve Varak Ofset Hesaplayıcı">
+            <h3>2. Bütçe Koruyan Poz (Mi) ↔ Varak (vr.) Ofset Hesaplayıcı</h3>
+            <p class="panel-hint">300 sayfalık defteri toptan satın almayın! Fihristten okunan tek bir örnek eşleşmeyle tam köy poz aralığını bulun.</p>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="mi-sample-varak">Örnek Okunan Varak (vr.)</label>
+                <input type="text" id="mi-sample-varak" value="5" placeholder="Örn. 5 veya 12a">
+              </div>
+              <div class="field">
+                <label for="mi-sample-mi">Örnek Dijital Poz (Mi)</label>
+                <input type="number" id="mi-sample-mi" min="0" max="100000" value="9">
+              </div>
+              <div class="field">
+                <label for="mi-target-start">Hedef Köy Başlangıç Varağı</label>
+                <input type="text" id="mi-target-start" value="29" placeholder="Örn. 29">
+              </div>
+              <div class="field">
+                <label for="mi-target-end">Hedef Köy Bitiş Varağı</label>
+                <input type="text" id="mi-target-end" value="33" placeholder="Örn. 33">
+              </div>
+              <div class="field">
+                <label for="mi-per-varak">Defter Çekim Oranı</label>
+                <select id="mi-per-varak">
+                  <option value="1" selected>1 Varak (Çift Sayfa) = 1 Poz</option>
+                  <option value="0.5">Fihrist Sayfa No (2 Sayfa = 1 Poz)</option>
+                  <option value="2">Tek Yüz Çekim (1 Varak = 2 Poz)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mi-margin">Güvenlik Payı (± Poz)</label>
+                <input type="number" id="mi-margin" min="0" max="20" value="1">
+              </div>
+              <div class="field">
+                <label for="mi-total">Defter Toplam Poz Sayısı</label>
+                <input type="number" id="mi-total" min="1" max="100000" value="320">
+              </div>
+              <div class="field">
+                <label for="btn-calc-mi">Hesaplama</label>
+                <button type="button" class="btn-primary" id="btn-calc-mi">e-Satış Mi Aralığını Hesapla</button>
+              </div>
+            </div>
+
+            <div class="callout callout-forest top-gap-sm" id="mi-result-output" aria-live="polite"></div>
+            <div class="meter-row">
+              <label for="mi-savings-meter">Bütçe Koruma Oranı:</label>
+              <meter id="mi-savings-meter" min="0" max="100" low="50" high="85" optimum="95" value="97.8"></meter>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÖLÜM C: FONETİK VARYANT MATRİSİ & İNTERAKTİF KANITLI SOY AĞACI (SVG) -->
+      <section class="workbench-section" id="sec-variants-tree" aria-labelledby="heading-variants-tree">
+        <div class="section-head">
+          <h2 id="heading-variants-tree">C. Osmanlıca Köy / Lakap Fonetik Varyant Matrisi &amp; İnteraktif Kanıtlı Soy Ağacı (SVG)</h2>
+          <span class="section-code">k/g/ğ · t/d · b/p · c/ç · -oğulları/-zâde/-gil · 1:1 Kanıt Rozetli Şecere</span>
+        </div>
+
+        <div class="two-col">
+          <!-- Sol Sütun: Varyant Matrisi + Ata Ekleme Formu -->
+          <div>
+            <div class="sub-panel" id="panel-variants" role="region" aria-label="Osmanlıca Fonetik Varyant Üretici">
+              <h3>1. Osmanlıca Yer &amp; Lakap Varyant Matrisi</h3>
+              <p class="panel-hint">Arap harfli imladan Latin katalog özetlerine geçişteki ses nöbetleşmelerini ve hazır DAB sorgularını üretir.</p>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="var-place">Eski Köy / Karye Adı</label>
+                  <input type="text" id="var-place" value="Akçapınar" placeholder="Örn. Akçapınar">
+                </div>
+                <div class="field">
+                  <label for="var-kaza">Tâbi Olduğu Kazâ / Nâhiye</label>
+                  <input type="text" id="var-kaza" value="Gökçedağ" placeholder="Örn. Gökçedağ">
+                </div>
+                <div class="field">
+                  <label for="var-surname">1934 Öncesi Lakap / Sülale</label>
+                  <input type="text" id="var-surname" value="Demircioğulları" placeholder="Örn. Demircioğulları">
+                </div>
+                <div class="field">
+                  <label for="var-wave">Araştırma Dalga No</label>
+                  <input type="number" id="var-wave" min="1" max="99" value="1">
+                </div>
+                <div class="field field-full">
+                  <button type="button" class="btn-primary" id="btn-calc-variants">Varyantları &amp; Katalog Sorgularını Üret</button>
+                </div>
+              </div>
+
+              <div class="top-gap-sm">
+                <span class="stat-label">Köy / Yerleşim Fonetik Varyantları</span>
+                <div class="chip-list" id="var-place-chips"></div>
+                <span class="stat-label">Sülale / Lakap Varyantları</span>
+                <div class="chip-list" id="var-surname-chips"></div>
+                <span class="stat-label">Hazır DAB Katalog Sorguları (Tıkla &amp; Kopyala)</span>
+                <ul class="query-list" id="var-queries-list"></ul>
+              </div>
+            </div>
+
+            <div class="sub-panel top-gap-md" id="panel-add-node" role="region" aria-label="Soy Ağacına Ata veya Hane Kaydı Ekle">
+              <h3>2. Soy Ağacına Kanıtlı Ata / Hane Düğümü Ekle</h3>
+              <p class="panel-hint">Kişisel T.C. kimlik bilgisi girmeden arşiv defterindeki hane ve kaynak künyesini ekleyin.</p>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="node-name">Kişi Adı</label>
+                  <input type="text" id="node-name" placeholder="Örn. Süleyman">
+                </div>
+                <div class="field">
+                  <label for="node-hane">Hane No</label>
+                  <input type="text" id="node-hane" value="14" placeholder="Örn. 14">
+                </div>
+                <div class="field field-full">
+                  <label for="node-parent-select">Ağaçtaki Üst Ata / Ebeveyn Bağlantısı</label>
+                  <select id="node-parent-select">
+                    <option value="">— Yeni Kök Ata (Aşağıdaki Baba Adını Kullan) —</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="node-father-name">Baba Adı (Kök İse)</label>
+                  <input type="text" id="node-father-name" placeholder="Örn. Abdullah">
+                </div>
+                <div class="field">
+                  <label for="node-branch">Soy Kolu</label>
+                  <select id="node-branch">
+                    <option value="Baba Tarafı" selected>Baba Tarafı</option>
+                    <option value="Anne Tarafı">Anne Tarafı</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="node-birth">Doğum Yılı</label>
+                  <input type="number" id="node-birth" min="700" max="2026" value="1858">
+                </div>
+                <div class="field">
+                  <label for="node-birth-scale">Doğum Takvimi</label>
+                  <select id="node-birth-scale">
+                    <option value="miladi" selected>Milâdî</option>
+                    <option value="hicri">Hicrî</option>
+                    <option value="rumi">Rûmî</option>
+                  </select>
+                </div>
+                <div class="field field-full">
+                  <label for="node-title">Lakap / Unvan / Eşkâl Notu</label>
+                  <input type="text" id="node-title" placeholder="Örn. Demircioğlu · orta boylu kara bıyıklı">
+                </div>
+                <div class="field field-full">
+                  <label for="node-evidence">Kanıt Seviyesi</label>
+                  <select id="node-evidence">
+                    <option value="KESIN" selected>[KESİN KANIT] — 1:1 Hane + Baba Adı + Yaş Bütünlüğü</option>
+                    <option value="GUCLU">[GÜÇLÜ EŞLEŞME] — Uyumlu Yaş &amp; Nadir İsim / Yan Kol</option>
+                    <option value="ISIM_IZI">[İSİM İZİ] — 16.-17. yy. Tahrir/Avârız Süreklilik İzi</option>
+                  </select>
+                </div>
+                <div class="field field-full">
+                  <label for="node-source">1:1 Arşiv Künyesi (Fon, Defter, Varak &amp; Mi)</label>
+                  <input type="text" id="node-source" placeholder="Örn. BOA, NFS.d. 9903, vr. 14a, Mi=18">
+                </div>
+                <div class="field field-full action-row">
+                  <button type="button" class="btn-primary" id="btn-add-node">Soy Ağacına Düğüm Ekle</button>
+                  <button type="button" class="btn-danger" id="btn-clear-tree">Ağacı Temizle</button>
+                </div>
+              </div>
+              <div class="status-toast top-gap-sm" id="node-form-status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Sağ Sütun: Canlı SVG Soy Ağacı & Kayıt Tablosu -->
+          <div>
+            <div class="export-toolbar">
+              <div>
+                <span class="badge badge-kesin">[KESİN KANIT]</span>
+                <span class="badge badge-guclu">[GÜÇLÜ EŞLEŞME]</span>
+                <span class="badge badge-isim">[İSİM İZİ]</span>
+              </div>
+              <div class="action-row">
+                <label for="tree-filter-branch">Görünüm Filtresi:</label>
+                <select id="tree-filter-branch">
+                  <option value="ALL" selected>Tüm Kollar (Baba + Anne)</option>
+                  <option value="Baba Tarafı">Yalnızca Baba Tarafı</option>
+                  <option value="Anne Tarafı">Yalnızca Anne Tarafı</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="callout" id="tree-audit-banner" aria-live="polite"></div>
+
+            <div class="svg-canvas-frame" id="svg-canvas-frame">
+              <svg id="lineage-svg" class="lineage-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kanıtlı Soy Ağacı Şeması"></svg>
+            </div>
+
+            <div class="table-wrap top-gap-md">
+              <table aria-label="Eklenen Soy Ağacı Kayıtları">
+                <thead>
+                  <tr>
+                    <th>Kol &amp; Hane</th>
+                    <th>İsim &amp; Baba Adı</th>
+                    <th>Doğum (M / H)</th>
+                    <th>Kanıt Rozeti</th>
+                    <th>1:1 Arşiv Künyesi</th>
+                    <th>İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="node-table-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÖLÜM D: DALGA RAPORU, MERMAID VE JSON DIŞA AKTARIM -->
+      <section class="workbench-section" id="sec-export" aria-labelledby="heading-export">
+        <div class="section-head">
+          <h2 id="heading-export">D. Tek Tıkla Dalga Raporu (Markdown) + Mermaid Kodu + JSON Dışa Aktarım</h2>
+          <span class="section-code">crop_and_verify.py lineage-tree &amp; verify-citations Uyumlu</span>
+        </div>
+
+        <div class="export-toolbar">
+          <div class="action-row" role="tablist" aria-label="Dışa Aktarım Biçimi">
+            <button type="button" class="btn-secondary btn-tab-active" id="btn-tab-markdown">Markdown Dalga Raporu</button>
+            <button type="button" class="btn-secondary" id="btn-tab-mermaid">Mermaid Kodu</button>
+            <button type="button" class="btn-secondary" id="btn-tab-json">JSON Veri Seti</button>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="btn-copy-output">Çıktıyı Panoya Kopyala</button>
+            <button type="button" class="btn-secondary" id="btn-download-output">Dosya Olarak İndir</button>
+          </div>
+        </div>
+
+        <label for="export-textarea">Üretilen Kanıtlı Çıktı Önizlemesi</label>
+        <textarea id="export-textarea" class="export-textarea" readonly spellcheck="false"></textarea>
+        <div class="status-toast top-gap-sm" id="export-status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="atelier-footer">
+      <span><strong>Devlet Arşivleri Soykütüğü Atölyesi</strong> · Said Sürücü'nün metodoloji seminerinden ilhamla geliştirilmiştir.</span>
+      <span>MIT Lisansı · Sıfır Çerez, Sıfır Telemetri, <code>connect-src 'none'</code> Katı CSP Koruması</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const CENSUS_SERIES = [
+        {
+          id: "1831_ilk_nufus",
+          title: "1831 İlk Nüfus Sayımı",
+          fon: "BOA, NFS.d / D..CRD.d",
+          startYear: 1831,
+          endYear: 1831,
+          arsivTarih: "H. 1246–1247"
+        },
+        {
+          id: "1835_1838_imam_muhtar",
+          title: "1835–1838 İmam-Muhtar Defterleri",
+          fon: "BOA, A.{RSK.d",
+          startYear: 1835,
+          endYear: 1838,
+          arsivTarih: "H. 1251–1254"
+        },
+        {
+          id: "1840_1848_nufus",
+          title: "1840–1848 Nüfus ve Yoklama Defterleri",
+          fon: "BOA, NFS.d",
+          startYear: 1840,
+          endYear: 1848,
+          arsivTarih: "H. 1256–1264"
+        },
+        {
+          id: "1844_1845_temettuat",
+          title: "1844–1845 Temettuat Defterleri",
+          fon: "BOA, ML.VRD.TMT.d",
+          startYear: 1844,
+          endYear: 1845,
+          arsivTarih: "H. 1260–1261"
+        },
+        {
+          id: "1881_1905_esas_kutuk",
+          title: "1881–1905 Sicill-i Nüfus Esas Kütükleri",
+          fon: "Sicill-i Nüfus Atîk / NVİ",
+          startYear: 1881,
+          endYear: 1905,
+          arsivTarih: "R. 1297–1321"
+        }
+      ];
+
+      const EVIDENCE_META = {
+        KESIN: {
+          tag: "[KESİN KANIT]",
+          badgeClass: "badge-kesin",
+          svgCardClass: "svg-card-kesin",
+          svgBadgeClass: "svg-badge-kesin"
+        },
+        GUCLU: {
+          tag: "[GÜÇLÜ EŞLEŞME]",
+          badgeClass: "badge-guclu",
+          svgCardClass: "svg-card-guclu",
+          svgBadgeClass: "svg-badge-guclu"
+        },
+        ISIM_IZI: {
+          tag: "[İSİM İZİ]",
+          badgeClass: "badge-isim",
+          svgCardClass: "svg-card-isim",
+          svgBadgeClass: "svg-badge-isim"
+        }
+      };
+
+      function createAnonymousDemoNodes() {
+        return [
+          {
+            id: "N1",
+            parentId: "",
+            name: "Hacı Mahmud",
+            fatherName: "Abdullah",
+            title: "Demirci Ocağı Kurucu Kaydı",
+            hane: "14",
+            birthMiladi: 1738,
+            evidence: "ISIM_IZI",
+            branch: "Baba Tarafı",
+            source: "BOA, MAD.d. 9900, vr. 19a (Kurgusal Demo)"
+          },
+          {
+            id: "N2",
+            parentId: "N1",
+            name: "Mustafa",
+            fatherName: "Hacı Mahmud",
+            title: "Demircioğlu · ak sakallı (fevt 1255)",
+            hane: "14",
+            birthMiladi: 1765,
+            evidence: "GUCLU",
+            branch: "Baba Tarafı",
+            source: "BOA, NFS.d. 9901, vr. 11b, Mi=15 (Kurgusal Demo)"
+          },
+          {
+            id: "N3",
+            parentId: "N2",
+            name: "Demirci Halil",
+            fatherName: "Mustafa",
+            title: "Demircioğlu · orta boylu kır sakallı",
+            hane: "14",
+            birthMiladi: 1796,
+            evidence: "KESIN",
+            branch: "Baba Tarafı",
+            source: "BOA, ML.VRD.TMT.d. 9902, vr. 8a, Mi=12 (Kurgusal Demo)"
+          },
+          {
+            id: "N4",
+            parentId: "N3",
+            name: "Mehmed",
+            fatherName: "Demirci Halil",
+            title: "tüvânâ · kara bıyıklı",
+            hane: "14",
+            birthMiladi: 1824,
+            evidence: "KESIN",
+            branch: "Baba Tarafı",
+            source: "BOA, NFS.d. 9903, vr. 14a, Mi=18 (Kurgusal Demo)"
+          },
+          {
+            id: "N5",
+            parentId: "N3",
+            name: "Osman",
+            fatherName: "Demirci Halil",
+            title: "Yan Kol (Kardeş) · şâb-ı emred",
+            hane: "14",
+            birthMiladi: 1830,
+            evidence: "KESIN",
+            branch: "Baba Tarafı",
+            source: "BOA, NFS.d. 9903, vr. 14a, Mi=18 (Kurgusal Demo)"
+          },
+          {
+            id: "N6",
+            parentId: "N4",
+            name: "İsmail",
+            fatherName: "Mehmed",
+            title: "Esas Kütük Hane Reisi",
+            hane: "14",
+            birthMiladi: 1854,
+            evidence: "KESIN",
+            branch: "Baba Tarafı",
+            source: "Sicill-i Nüfus Esas Kütüğü, Cilt 2, Hane 14 (Kurgusal Demo)"
+          },
+          {
+            id: "N7",
+            parentId: "",
+            name: "Fatma Hatun",
+            fatherName: "İmam Ömer Efendi",
+            title: "Şer'iyye Sicili Tereke Mirasçısı",
+            hane: "22",
+            birthMiladi: 1832,
+            evidence: "GUCLU",
+            branch: "Anne Tarafı",
+            source: "BOA, MŞH.ŞSC.d. 9905, vr. 42b (Kurgusal Demo)"
+          }
+        ];
+      }
+
+      const state = {
+        nodes: [],
+        nextCounter: 8,
+        exportTab: "markdown",
+        lastMiCalc: null
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        return node;
+      }
+
+      function trLower(str) {
+        return String(str || "")
+          .replace(/I\u0307/g, "i")
+          .replace(/İ/g, "i")
+          .replace(/I/g, "ı")
+          .toLowerCase();
+      }
+
+      function hicriToMiladi(hYear) {
+        return Math.round(hYear * 0.970224 + 621.57);
+      }
+
+      function rumiToMiladi(rYear) {
+        return rYear + 584;
+      }
+
+      function miladiToArsiv(mYear) {
+        const hicri = Math.max(1, Math.round((mYear - 621.57) / 0.970224));
+        const rumi = mYear - 584;
+        return {
+          miladi: mYear,
+          hicri,
+          hicriRange: `${Math.max(1, hicri - 1)}/${hicri}`,
+          rumi,
+          rumiRange: rumi > 0 ? `${rumi - 1}/${rumi}` : "—"
+        };
+      }
+
+      function classifyOttomanBracket(age) {
+        if (age < 0) return "—";
+        if (age < 12) return "sabî (çocuk)";
+        if (age <= 20) return "şâb-ı emred / ter bıyıklı";
+        if (age <= 40) return "tüvânâ / kara-kumral sakallı";
+        if (age <= 65) return "müsinn / kır sakallı";
+        return "ihtiyâr / ak sakallı / amelmânde";
+      }
+
+      function sanitizeMermaidLabel(raw) {
+        let s = String(raw || "").replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]/g, " ");
+        s = s.replace(/%{2,}/g, "%");
+        s = s
+          .replace(/\\/g, "/")
+          .replace(/;/g, ",")
+          .replace(/\|/g, "/")
+          .replace(/\{/g, "(")
+          .replace(/\}/g, ")")
+          .replace(/`/g, " ")
+          .replace(/#/g, "No.");
+        s = s.replace(/\b(?:javascript|vbscript|data)\s*:/gi, "");
+        s = s.replace(/\b(?:click|href|classdef|linkstyle|callback|acctitle|accdescr)\b/gi, "");
+        s = s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;")
+          .replace(/\[/g, "&#91;")
+          .replace(/\]/g, "&#93;");
+        return s.replace(/\s+/g, " ").trim();
+      }
+
+      function sanitizeMarkdownCell(raw) {
+        return String(raw || "")
+          .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]/g, " ")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\|/g, "/")
+          .replace(/`/g, "'")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function renderCalendarExpectations() {
+        const rawBirth = Number.parseInt(byId("cal-birth-year").value, 10);
+        const scale = byId("cal-scale").value;
+        const rawDeathStr = byId("cal-death-year").value.trim();
+        const wallYear = Number.parseInt(byId("cal-kutuk-wall").value, 10) || 1882;
+
+        const banner = byId("cal-kutuk-banner");
+        const tbody = byId("cal-census-tbody");
+
+        if (!Number.isFinite(rawBirth) || rawBirth < 622 || rawBirth > 2100) {
+          byId("stat-birth-miladi").textContent = "—";
+          byId("stat-birth-hicri").textContent = "—";
+          byId("stat-birth-rumi").textContent = "—";
+          banner.className = "callout callout-rubric";
+          banner.replaceChildren(
+            el("span", "callout-title", "Geçersiz Doğum Yılı"),
+            document.createTextNode("Lütfen 700 ile 2026 arasında geçerli bir tam sayı doğum yılı girin.")
+          );
+          tbody.replaceChildren();
+          return;
+        }
+
+        let birthMiladi = rawBirth;
+        if (scale === "hicri") birthMiladi = hicriToMiladi(rawBirth);
+        else if (scale === "rumi") birthMiladi = rumiToMiladi(rawBirth);
+
+        const arsiv = miladiToArsiv(birthMiladi);
+        const birthHicri = scale === "hicri" ? rawBirth : arsiv.hicri;
+        const birthRumi = scale === "rumi" ? rawBirth : arsiv.rumi;
+
+        byId("stat-birth-miladi").textContent = String(birthMiladi);
+        byId("stat-birth-hicri").textContent = `H. ${birthHicri}`;
+        byId("stat-birth-rumi").textContent = birthRumi > 0 ? `R. ${birthRumi}` : "—";
+
+        let deathMiladi = null;
+        if (rawDeathStr !== "") {
+          const parsedDeath = Number.parseInt(rawDeathStr, 10);
+          if (Number.isFinite(parsedDeath) && parsedDeath > 0) {
+            if (scale === "hicri" && parsedDeath < 1600) deathMiladi = hicriToMiladi(parsedDeath);
+            else if (scale === "rumi" && parsedDeath < 1600) deathMiladi = rumiToMiladi(parsedDeath);
+            else deathMiladi = parsedDeath;
+          }
+        }
+
+        if (deathMiladi !== null && deathMiladi < birthMiladi) {
+          banner.className = "callout callout-rubric";
+          banner.replaceChildren(
+            el("span", "callout-title", "Tarih Tutarsızlığı"),
+            document.createTextNode(`Vefat yılı (${deathMiladi}), doğum yılından (${birthMiladi}) önce olamaz.`)
+          );
+          tbody.replaceChildren();
+          return;
+        }
+
+        const ageAtWall = wallYear - birthMiladi;
+        const diedBeforeWall = deathMiladi !== null && deathMiladi < wallYear;
+        const likelyDeceasedBeforeWall = diedBeforeWall || (deathMiladi === null && ageAtWall >= 85);
+
+        if (diedBeforeWall) {
+          banner.className = "callout callout-rubric";
+          banner.replaceChildren(
+            el("span", "callout-title", `KÜTÜK DUVARI ÖNCESİ VEFAT (${deathMiladi} < ${wallYear}) — Yalnızca "Baba Adı" Hanesinde Görünür!`),
+            document.createTextNode(
+              "Bu ata Sicill-i Nüfus Esas Kütüğü tutulmadan önce vefat ettiği için e-Devlet Alt-Üst Soy belgesinde müstakil satır olarak açılmaz. " +
+              "Hayattaki çocuğunun 'Baba Adı' sütunundan hareketle 1831–1848 NFS.d ve 1844–1845 ML.VRD.TMT.d defterlerinde aranmalıdır."
+            )
+          );
+        } else if (likelyDeceasedBeforeWall) {
+          banner.className = "callout callout-ochre";
+          banner.replaceChildren(
+            el("span", "callout-title", `KÜTÜK DUVARI UYARISI (${wallYear} Sayımında ${ageAtWall} Yaşında)`),
+            document.createTextNode(
+              "Esas kütük yazıldığında çok ileri yaşta (85+) olduğundan sayımdan önce vefat etmiş olma ihtimali yüksektir. " +
+              "e-Devlet kütüğünde ayrı satırı yoksa yalnızca çocuğunun 'Baba Adı' hanesinde aranmalı ve 1831–1848 nüfus defterlerine inilmelidir."
+            )
+          );
+        } else if (ageAtWall < 0) {
+          banner.className = "callout callout-forest";
+          banner.replaceChildren(
+            el("span", "callout-title", `Kütük Duvarı Sonrası Doğum (${birthMiladi})`),
+            document.createTextNode(`Sicill-i Nüfus Esas Kütüğü (${wallYear}) açıldıktan sonra doğduğu için doğrudan doğum (tevellüd) satırı bulunmalıdır.`)
+          );
+        } else {
+          banner.className = "callout callout-forest";
+          banner.replaceChildren(
+            el("span", "callout-title", `Esas Kütükte Müstakil Satır Beklenir (${wallYear} Yılında ~${ageAtWall} Yaşında)`),
+            document.createTextNode("Kütük Duvarı tarihinde hayatta olması beklendiğinden hem Esas Kütükte hem daha eski NFS.d / Temettuat serilerinde izi sürülebilir.")
+          );
+        }
+
+        const rows = [];
+        for (const s of CENSUS_SERIES) {
+          const tr = document.createElement("tr");
+          const tdTitle = document.createElement("td");
+          tdTitle.append(el("strong", "", s.title), document.createElement("br"), el("span", "mono-code", s.fon));
+
+          const yearLabel = s.startYear === s.endYear ? `${s.startYear}` : `${s.startYear}–${s.endYear}`;
+          const tdPeriod = document.createElement("td");
+          tdPeriod.append(document.createTextNode(yearLabel), document.createElement("br"), el("span", "section-code", s.arsivTarih));
+
+          const ageMin = s.startYear - birthMiladi;
+          const ageMax = s.endYear - birthMiladi;
+          const tdSinn = document.createElement("td");
+          const tdEskal = document.createElement("td");
+          const tdGuide = document.createElement("td");
+
+          if (ageMax < 0) {
+            tdSinn.append(el("span", "badge badge-isim", "Henüz Doğmadı"));
+            tdEskal.textContent = "—";
+            tdGuide.textContent = "Bu defter tarihinde henüz doğmamış; bir üst kuşağı (babasını/dedesini) arayın.";
+          } else if (deathMiladi !== null && deathMiladi < s.startYear) {
+            tdSinn.append(el("span", "badge badge-rubric", `Vefat (~${deathMiladi})`));
+            tdEskal.textContent = "fevt şerhi";
+            tdGuide.textContent = "Sayımdan önce vefat: müstakil satır yerine yoklama 'fevt' kaydında veya çocuğunun 'Baba Adı' (bin/veled-i) hanesinde arayın.";
+          } else if (ageMin > 95) {
+            tdSinn.append(el("span", "badge badge-guclu", `${ageMin}+ (Muhtemel Vefat)`));
+            tdEskal.textContent = "muhtemelen müteveffa";
+            tdGuide.textContent = "95+ yaş sınırı aşıldığından yalnızca hayattaki evladının 'Baba Adı' hanesinde geçmesi beklenir.";
+          } else {
+            const effMin = Math.max(0, ageMin);
+            const effMax = deathMiladi !== null && deathMiladi <= s.endYear ? Math.max(effMin, deathMiladi - birthMiladi) : ageMax;
+            const sinnText = effMin === effMax ? `sinn ${effMin}` : `sinn ${effMin}–${effMax}`;
+            const tolLow = Math.max(0, effMin - 3);
+            const tolHigh = effMax + 3;
+            tdSinn.append(
+              el("span", "badge badge-kesin", sinnText),
+              document.createElement("br"),
+              el("span", "section-code", `Pay: ${tolLow}–${tolHigh} yaş`)
+            );
+            tdEskal.textContent = classifyOttomanBracket(Math.floor((effMin + effMax) / 2));
+            if (s.id === "1844_1845_temettuat" && effMax < 15) {
+              tdGuide.textContent = "Çocuk yaşta olduğundan Temettuat'ta müstakil vergi reisi yazılmaz; babasının hane başlığına bakın.";
+            } else if (s.id === "1835_1838_imam_muhtar") {
+              tdGuide.textContent = "Köy imamı, muhtar-ı evvel/sânî veya kâhya görevindeyse bu defterde ismen listelenir.";
+            } else {
+              tdGuide.textContent = `Defterde ${sinnText} (±3 taşra payıyla ${tolLow}–${tolHigh}) olarak hane içinde aranmalıdır.`;
+            }
+          }
+
+          tr.append(tdTitle, tdPeriod, tdSinn, tdEskal, tdGuide);
+          rows.push(tr);
+        }
+        tbody.replaceChildren(...rows);
+      }
+
+      function renderQuickDocYear() {
+        const rawVal = Number.parseInt(byId("doc-raw-year").value, 10);
+        const rawAgeStr = byId("doc-raw-age").value.trim();
+        const box = byId("doc-quick-output");
+
+        if (!Number.isFinite(rawVal) || rawVal <= 0) {
+          box.className = "callout top-gap-sm";
+          box.textContent = "Geçerli bir defter yılı girin.";
+          return;
+        }
+
+        const normalizedYear = rawVal >= 200 && rawVal <= 350 ? rawVal + 1000 : rawVal;
+        const shorthandNote = normalizedYear !== rawVal ? ` (Kâtip kısaltması '${rawVal}' -> [1]${rawVal} olarak tamamlandı)` : "";
+
+        if (normalizedYear < 1500) {
+          const mFromH = hicriToMiladi(normalizedYear);
+          const mFromR = rumiToMiladi(normalizedYear);
+          let ageNote = "";
+          if (rawAgeStr !== "") {
+            const age = Number.parseInt(rawAgeStr, 10);
+            if (Number.isFinite(age) && age >= 0) {
+              ageNote = ` · Sinn ${age} ise tahmini doğum: Hicrî deftere göre ~${mFromH - age}, Rûmî deftere göre ~${mFromR - age}.`;
+            }
+          }
+          box.className = "callout callout-forest top-gap-sm";
+          box.replaceChildren(
+            el("span", "callout-title", `Sene ${normalizedYear}${shorthandNote}`),
+            document.createTextNode(`Hicrî ise Milâdî ${mFromH} (${mFromH - 1}/${mFromH}) · Rûmî ise Milâdî ${mFromR} (${mFromR}/${mFromR + 1})${ageNote}`)
+          );
+        } else {
+          const rev = miladiToArsiv(normalizedYear);
+          box.className = "callout callout-forest top-gap-sm";
+          box.replaceChildren(
+            el("span", "callout-title", `Milâdî ${normalizedYear} Arşiv Karşılığı`),
+            document.createTextNode(`Hicrî ≈ H. ${rev.hicri} (${rev.hicriRange}) · Rûmî = R. ${rev.rumi} (${rev.rumiRange})`)
+          );
+        }
+      }
+
+      function renderGenerationMath() {
+        const fatherBirth = Number.parseInt(byId("gen-father-birth").value, 10);
+        const childBirth = Number.parseInt(byId("gen-child-birth").value, 10);
+        const c1Year = Number.parseInt(byId("gen-c1-year").value, 10);
+        const c1Age = Number.parseInt(byId("gen-c1-age").value, 10);
+        const c2Year = Number.parseInt(byId("gen-c2-year").value, 10);
+        const c2Age = Number.parseInt(byId("gen-c2-age").value, 10);
+
+        const gapBox = byId("gen-gap-output");
+        const crossBox = byId("gen-cross-output");
+
+        if (Number.isFinite(fatherBirth) && Number.isFinite(childBirth)) {
+          const diff = childBirth - fatherBirth;
+          if (diff >= 15 && diff <= 55) {
+            const subNote = diff < 20
+              ? "Erken evlilik bandında (15–19 yaş) ancak biyolojik olarak geçerli."
+              : diff > 45
+                ? "İleri baba yaşı bandında (46–55 yaş; ikinci evlilik veya geç çocuk olabilir), geçerli."
+                : "İdeal Osmanlı taşra kuşak aralığında (20–45 yaş).";
+            gapBox.className = "callout callout-forest top-gap-sm";
+            gapBox.replaceChildren(
+              el("span", "callout-title", `KUŞAK FARKI TUTARLI: +${diff} Yıl (15–55 Yaş Kuralı Onaylandı)`),
+              document.createTextNode(`${fatherBirth} → ${childBirth}: ${subNote}`)
+            );
+          } else if (diff < 15) {
+            gapBox.className = "callout callout-rubric top-gap-sm";
+            gapBox.replaceChildren(
+              el("span", "callout-title", `KUŞAK HATASI (${diff} Yıl < 15 Yaş Alt Sınırı — Otomatik Red!)`),
+              document.createTextNode("Baba-evlat yaş farkı 15'ten küçük olamaz. Kardeş, amca veya eş adlı başka bir hane ferdiyle karıştırılmış olma ihtimalini denetleyin.")
+            );
+          } else {
+            gapBox.className = "callout callout-rubric top-gap-sm";
+            gapBox.replaceChildren(
+              el("span", "callout-title", `KUŞAK UYARISI (+${diff} Yıl > 55 Yaş Üst Sınırı — Kuşak Atlaması Riski!)`),
+              document.createTextNode("Fark 55 yılı aşıyor: arada eksik bir kuşak (dede-torun bağlanması) veya aynı adı taşıyan torun kaydı bulunabilir.")
+            );
+          }
+        }
+
+        if ([c1Year, c1Age, c2Year, c2Age].every(Number.isFinite)) {
+          const deltaYears = c2Year - c1Year;
+          if (deltaYears <= 0) {
+            crossBox.className = "callout callout-ochre";
+            crossBox.replaceChildren(
+              el("span", "callout-title", "Sayım Sırası Uyarısı"),
+              document.createTextNode("2. sayım yılı, 1. sayım yılından daha ileri bir tarih olmalıdır.")
+            );
+            return;
+          }
+          const expectedAge = c1Age + deltaYears;
+          const drift = c2Age - expectedAge;
+          const absDrift = Math.abs(drift);
+          const sign = drift >= 0 ? `+${drift}` : `${drift}`;
+
+          if (absDrift <= 3) {
+            crossBox.className = "callout callout-forest";
+            crossBox.replaceChildren(
+              el("span", "callout-title", `ÇAPRAZ SAYIM TUTARLI (+Δ${deltaYears} Yıl · Sapma: ${sign} Yıl, ±3 Pay İçinde)`),
+              document.createTextNode(
+                `${c1Year} sayımında ${c1Age} yaşında olan kişinin ${c2Year} sayımında ${expectedAge} (kabul bandı: ${Math.max(0, expectedAge - 3)}–${expectedAge + 3}) ` +
+                `yaşında görünmesi beklenir; kayıtlı yaş (${c2Age}) aynı şahıs olduğunu doğrular.`
+              )
+            );
+          } else {
+            crossBox.className = "callout callout-rubric";
+            crossBox.replaceChildren(
+              el("span", "callout-title", `ÇAPRAZ SAYIM TUTARSIZ (Sapma: ${sign} Yıl > ±3 Taşra Yuvarlama Payı!)`),
+              document.createTextNode(
+                `${c1Year} (${c1Age} yaş) → ${c2Year} sayımında beklenen yaş ${expectedAge} iken defterde ${c2Age} yazıyor. ` +
+                "Köydeki eş adlı başka bir kişi veya hane karışıklığı ihtimaline karşı kardeş/baba dizilimini kontrol edin."
+              )
+            );
+          }
+        }
+      }
+
+      function parseVarakInput(raw, miPerVarak) {
+        const text = String(raw || "").trim();
+        const match = text.match(/^(?:vr\.?\s*|varak\s*)?(\d+)\s*([abAB])?$/);
+        if (!match) return null;
+        const leaf = Number.parseInt(match[1], 10);
+        if (!Number.isFinite(leaf) || leaf < 1 || leaf > 100000) return null;
+        const side = (match[2] || "").toLowerCase();
+        const effective = leaf + (side === "b" && Math.abs(miPerVarak - 2) < 1e-6 ? 0.5 : 0);
+        return { leaf, side, label: `${leaf}${side}`, effective };
+      }
+
+      function renderMiOffset() {
+        const miPerVarak = Number.parseFloat(byId("mi-per-varak").value) || 1;
+        const sampleVarak = parseVarakInput(byId("mi-sample-varak").value, miPerVarak);
+        const sampleMi = Number.parseInt(byId("mi-sample-mi").value, 10);
+        const targetStart = parseVarakInput(byId("mi-target-start").value, miPerVarak);
+        const rawEndStr = byId("mi-target-end").value.trim();
+        const targetEnd = rawEndStr ? parseVarakInput(rawEndStr, miPerVarak) : targetStart;
+        const margin = Math.max(0, Math.min(50, Number.parseInt(byId("mi-margin").value, 10) || 0));
+        const totalMi = Number.parseInt(byId("mi-total").value, 10);
+
+        const outBox = byId("mi-result-output");
+        const meter = byId("mi-savings-meter");
+
+        if (!sampleVarak || !targetStart || !targetEnd || !Number.isFinite(sampleMi) || sampleMi < 0) {
+          outBox.className = "callout callout-rubric top-gap-sm";
+          outBox.replaceChildren(
+            el("span", "callout-title", "Eksik veya Geçersiz Varak / Poz Girdisi"),
+            document.createTextNode("Lütfen varak numaralarını '5', '12a', '12b' biçiminde ve örnek Mi numarasını pozitif tam sayı olarak girin.")
+          );
+          return;
+        }
+
+        if (targetEnd.effective < targetStart.effective) {
+          outBox.className = "callout callout-rubric top-gap-sm";
+          outBox.replaceChildren(
+            el("span", "callout-title", "Varak Aralığı Hatası"),
+            document.createTextNode("Hedef köy bitiş varağı, başlangıç varağından küçük olamaz.")
+          );
+          return;
+        }
+
+        if (Number.isFinite(totalMi) && totalMi > 0 && totalMi < sampleMi) {
+          outBox.className = "callout callout-rubric top-gap-sm";
+          outBox.replaceChildren(
+            el("span", "callout-title", "Toplam Poz Sınırı Hatası"),
+            document.createTextNode("Defterin toplam poz sayısı, referans alınan örnek Mi numarasından küçük olamaz.")
+          );
+          return;
+        }
+
+        const minFloor = sampleMi >= 1 ? 1 : 0;
+        const offset = Math.round((sampleMi - sampleVarak.effective * miPerVarak) * 100) / 100;
+        let exactStart = Math.max(minFloor, Math.round(sampleMi + (targetStart.effective - sampleVarak.effective) * miPerVarak));
+        let exactEnd = Math.max(exactStart, Math.round(sampleMi + (targetEnd.effective - sampleVarak.effective) * miPerVarak));
+
+        const validTotal = Number.isFinite(totalMi) && totalMi >= 1 ? totalMi : null;
+        if (validTotal !== null) {
+          exactStart = Math.min(exactStart, validTotal);
+          exactEnd = Math.min(Math.max(exactStart, exactEnd), validTotal);
+        }
+
+        const recStart = Math.max(minFloor, exactStart - margin);
+        let recEnd = exactEnd + margin;
+        if (validTotal !== null) {
+          recEnd = Math.min(validTotal, Math.max(recStart, recEnd));
+        }
+
+        const exactCount = exactEnd - exactStart + 1;
+        const recCount = recEnd - recStart + 1;
+        const compTotal = validTotal !== null ? validTotal : Math.max(300, recEnd);
+        const savedFrames = Math.max(0, compTotal - recCount);
+        const savedPct = compTotal > 0 ? Math.round((savedFrames / compTotal) * 1000) / 10 : 0;
+        const sign = offset >= 0 ? `+${offset}` : `${offset}`;
+
+        state.lastMiCalc = {
+          sampleVarak: sampleVarak.label,
+          sampleMi,
+          targetStart: targetStart.label,
+          targetEnd: targetEnd.label,
+          offset: sign,
+          exactStart,
+          exactEnd,
+          recStart,
+          recEnd,
+          recCount,
+          compTotal,
+          savedFrames,
+          savedPct
+        };
+
+        meter.value = savedPct;
+        outBox.className = "callout callout-forest top-gap-sm";
+        outBox.replaceChildren(
+          el("span", "callout-title", `Önerilen Nokta Atışı e-Satış İndirme Aralığı: Mi = ${recStart} – ${recEnd} (${recCount} Poz)`),
+          document.createTextNode(
+            `Sabit Kayma Ofseti: ${sign} poz (vr. ${sampleVarak.label} ↔ Mi=${sampleMi}) · ` +
+            `Tam İsabet: Mi=${exactStart}..${exactEnd} (${exactCount} poz) · ` +
+            `Bütçe Koruması: ${compTotal} pozluk defter yerine yalnızca ${recCount} poz indirerek ${savedFrames} poz (%${savedPct}) tasarruf sağladınız.`
+          )
+        );
+      }
+
+      function generateOttomanVariants(term, isSurname) {
+        const cleaned = String(term || "").trim().replace(/\s+/g, " ");
+        if (!cleaned) return [];
+        const list = [];
+        const add = (val) => {
+          const v = String(val || "").trim();
+          if (v && !list.includes(v)) list.push(v);
+        };
+
+        add(cleaned);
+        const low = trLower(cleaned);
+
+        const asciiMap = {
+          "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u",
+          "Ç": "C", "Ğ": "G", "İ": "I", "Ö": "O", "Ş": "S", "Ü": "U",
+          "â": "a", "î": "i", "û": "u", "Â": "A", "Î": "I", "Û": "U"
+        };
+        add(cleaned.replace(/[çğıöşüÇĞİÖŞÜâîûÂÎÛ]/g, (ch) => asciiMap[ch] || ch));
+
+        // Kef / Kaf / Gayın: k <-> g <-> ğ
+        if (low.includes("k")) {
+          add(cleaned.replace(/k/g, "ğ").replace(/K/g, "Ğ"));
+          add(cleaned.replace(/k/g, "g").replace(/K/g, "G"));
+        }
+        if (low.includes("ğ") || low.includes("g")) {
+          add(cleaned.replace(/ğ/g, "g").replace(/Ğ/g, "G"));
+          add(cleaned.replace(/ğ/g, "k").replace(/Ğ/g, "K"));
+          add(cleaned.replace(/g/g, "k").replace(/G/g, "K"));
+        }
+
+        // Be <-> Pe (b/p), Te <-> Dal (t/d), Cim <-> Çim (c/ç), Sin <-> Şın (s/ş)
+        const pairs = [
+          ["p", "b"], ["b", "p"],
+          ["t", "d"], ["d", "t"],
+          ["ç", "c"], ["c", "ç"],
+          ["ş", "s"], ["s", "ş"]
+        ];
+        for (const [src, dst] of pairs) {
+          const idx = low.indexOf(src);
+          if (idx !== -1) {
+            const origChar = cleaned[idx];
+            const repChar = origChar === origChar.toUpperCase() && origChar !== origChar.toLowerCase()
+              ? dst.toUpperCase()
+              : dst;
+            add(cleaned.slice(0, idx) + repChar + cleaned.slice(idx + 1));
+          }
+        }
+
+        if (isSurname) {
+          const suffixes = ["oğulları", "ogullari", "oğlu", "oglu", "zâde", "zade", "gil", "giller", "uşağı", "usagi"];
+          let matchedRoot = "";
+          for (const suf of suffixes) {
+            if (low.endsWith(suf) && cleaned.length > suf.length + 1) {
+              matchedRoot = cleaned.slice(0, cleaned.length - suf.length).replace(/[-'\s]+$/, "");
+              break;
+            }
+          }
+          const root = matchedRoot || cleaned.split(" ")[0];
+          if (root) {
+            add(`${root}oğulları`);
+            add(`${root}oğlu`);
+            add(`${root}zâde`);
+            add(`${root}zade`);
+            add(`${root}gil`);
+            add(`${root}uşağı`);
+            add(`veled-i ${root}`);
+            add(`bin ${root}`);
+          }
+        }
+        return list.slice(0, 14);
+      }
+
+      function copyTextWithFeedback(text, statusEl, message) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            () => { statusEl.textContent = message; },
+            () => { statusEl.textContent = "Kopyalama için metin kutusundan seçip Ctrl+C kullanabilirsiniz."; }
+          );
+        } else {
+          statusEl.textContent = "Metin hazır; seçip Ctrl+C ile kopyalayabilirsiniz.";
+        }
+      }
+
+      function renderVariantsMatrix() {
+        const place = byId("var-place").value.trim();
+        const kaza = byId("var-kaza").value.trim();
+        const surname = byId("var-surname").value.trim();
+
+        const placeVariants = generateOttomanVariants(place, false);
+        const surnameVariants = generateOttomanVariants(surname, true);
+
+        const placeContainer = byId("var-place-chips");
+        const surnameContainer = byId("var-surname-chips");
+        const queryList = byId("var-queries-list");
+
+        placeContainer.replaceChildren(
+          ...(placeVariants.length
+            ? placeVariants.map((v) => el("span", "chip", v))
+            : [el("span", "section-code", "Köy adı girilmedi")])
+        );
+
+        surnameContainer.replaceChildren(
+          ...(surnameVariants.length
+            ? surnameVariants.map((v) => el("span", "chip", v))
+            : [el("span", "section-code", "Lakap girilmedi")])
+        );
+
+        const queries = [];
+        const addQ = (q) => {
+          if (q && !queries.includes(q)) queries.push(q);
+        };
+
+        for (const pv of placeVariants.slice(0, 4)) {
+          if (kaza) addQ(`"${pv}" "${kaza}"`);
+          addQ(`"${pv}" nüfus`);
+          addQ(`"${pv}" temettuat`);
+          for (const sv of surnameVariants.slice(0, 3)) {
+            addQ(`"${pv}" "${sv}"`);
+          }
+        }
+        if (!placeVariants.length) {
+          for (const sv of surnameVariants.slice(0, 6)) {
+            addQ(`"${sv}"`);
+          }
+        }
+
+        const items = queries.slice(0, 10).map((q) => {
+          const li = el("li", "query-item");
+          const codeSpan = el("span", "", q);
+          const copyBtn = el("button", "btn-secondary btn-small", "Kopyala");
+          copyBtn.type = "button";
+          copyBtn.addEventListener("click", () => {
+            copyTextWithFeedback(q, byId("node-form-status"), `Sorgu kopyalandı: ${q}`);
+          });
+          li.append(codeSpan, copyBtn);
+          return li;
+        });
+
+        queryList.replaceChildren(...items);
+        refreshExportPreview();
+      }
+
+      function syncParentDropdown() {
+        const select = byId("node-parent-select");
+        const current = select.value;
+        const defaultOpt = el("option", "", "— Yeni Kök Ata (Aşağıdaki Baba Adını Kullan) —");
+        defaultOpt.value = "";
+        const opts = [defaultOpt];
+
+        for (const n of state.nodes) {
+          const opt = el("option", "", `${n.name} (d. ~${n.birthMiladi} · Hane ${n.hane} · ${n.branch})`);
+          opt.value = n.id;
+          opts.push(opt);
+        }
+        select.replaceChildren(...opts);
+        if (state.nodes.some((n) => n.id === current)) {
+          select.value = current;
+        }
+      }
+
+      function getFilteredNodes() {
+        const filter = byId("tree-filter-branch").value;
+        if (filter === "ALL") return state.nodes.slice();
+        return state.nodes.filter((n) => n.branch === filter);
+      }
+
+      function auditTreeGenerations(nodes) {
+        const byNodeId = new Map(nodes.map((n) => [n.id, n]));
+        const anomalies = [];
+        for (const n of nodes) {
+          if (n.parentId && byNodeId.has(n.parentId)) {
+            const p = byNodeId.get(n.parentId);
+            const gap = n.birthMiladi - p.birthMiladi;
+            if (gap < 15 || gap > 55) {
+              anomalies.push({
+                parent: p,
+                child: n,
+                gap
+              });
+            }
+          }
+        }
+        return anomalies;
+      }
+
+      function truncateText(str, maxLen) {
+        const s = String(str || "");
+        return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+      }
+
+      function renderLineageSvg() {
+        const svg = byId("lineage-svg");
+        const auditBanner = byId("tree-audit-banner");
+        const nodes = getFilteredNodes();
+
+        if (nodes.length === 0) {
+          svg.setAttribute("viewBox", "0 0 720 180");
+          svg.setAttribute("width", "720");
+          svg.setAttribute("height", "180");
+          svg.replaceChildren(
+            svgEl("text", { x: 360, y: 95, "text-anchor": "middle", class: "svg-meta" }, "Henüz düğüm yok. Soldaki formdan ata ekleyin veya 'Kurgusal Demo Verisini Yükle' butonuna tıklayın.")
+          );
+          auditBanner.className = "callout";
+          auditBanner.textContent = "Soy ağacı boş — yeni ata düğümü ekleyerek kanıtlı şecereyi başlatabilirsiniz.";
+          return;
+        }
+
+        const anomalies = auditTreeGenerations(nodes);
+        if (anomalies.length === 0) {
+          auditBanner.className = "callout callout-forest";
+          auditBanner.replaceChildren(
+            el("span", "callout-title", `Kuşak Matematiği Onaylı (${nodes.length} Kayıt · 0 Yaş İhlali)`),
+            document.createTextNode("Ağaçtaki tüm ebeveyn-evlat yaş farkları 15–55 yaş biyolojik ve arşivsel sınırları içindedir.")
+          );
+        } else {
+          const summary = anomalies.map((a) => `${a.parent.name} → ${a.child.name} (Δ=${a.gap} yıl)`).join("; ");
+          auditBanner.className = "callout callout-rubric";
+          auditBanner.replaceChildren(
+            el("span", "callout-title", `Kuşak Matematiği Uyarısı (${anomalies.length} Bağlantıda 15–55 Yaş Dışı Fark!)`),
+            document.createTextNode(`Denetlenmesi gereken bağlantılar: ${summary}`)
+          );
+        }
+
+        const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+        const childrenMap = new Map();
+        const roots = [];
+
+        for (const n of nodes) {
+          childrenMap.set(n.id, []);
+        }
+        for (const n of nodes) {
+          if (n.parentId && nodeMap.has(n.parentId) && n.parentId !== n.id) {
+            childrenMap.get(n.parentId).push(n);
+          } else {
+            roots.push(n);
+          }
+        }
+
+        const CARD_W = 228;
+        const CARD_H = 92;
+        const GAP_X = 28;
+        const GAP_Y = 66;
+        const PAD_X = 28;
+        const PAD_Y = 26;
+
+        const positions = new Map();
+        const visited = new Set();
+        let leafCursor = 0;
+
+        function layoutSubtree(node, depth) {
+          visited.add(node.id);
+          const kids = (childrenMap.get(node.id) || []).filter((k) => !visited.has(k.id));
+          const y = PAD_Y + depth * (CARD_H + GAP_Y);
+          if (kids.length === 0) {
+            const x = PAD_X + leafCursor * (CARD_W + GAP_X);
+            leafCursor += 1;
+            positions.set(node.id, { x, y, depth });
+            return x;
+          }
+          const childXs = kids.map((k) => layoutSubtree(k, depth + 1));
+          const midX = (childXs[0] + childXs[childXs.length - 1]) / 2;
+          positions.set(node.id, { x: midX, y, depth });
+          return midX;
+        }
+
+        for (const r of roots) {
+          if (!visited.has(r.id)) {
+            layoutSubtree(r, 0);
+          }
+        }
+        for (const n of nodes) {
+          if (!visited.has(n.id)) {
+            layoutSubtree(n, 0);
+          }
+        }
+
+        let maxX = 720;
+        let maxY = 240;
+        for (const pos of positions.values()) {
+          maxX = Math.max(maxX, pos.x + CARD_W + PAD_X);
+          maxY = Math.max(maxY, pos.y + CARD_H + PAD_Y);
+        }
+
+        svg.setAttribute("viewBox", `0 0 ${maxX} ${maxY}`);
+        svg.setAttribute("width", String(maxX));
+        svg.setAttribute("height", String(maxY));
+
+        const edgeGroup = svgEl("g", { "aria-label": "Soy Bağlantıları" });
+        const cardGroup = svgEl("g", { "aria-label": "Soy Düğümleri" });
+
+        for (const n of nodes) {
+          if (n.parentId && positions.has(n.parentId) && positions.has(n.id)) {
+            const p = nodeMap.get(n.parentId);
+            const pPos = positions.get(n.parentId);
+            const cPos = positions.get(n.id);
+            const x1 = pPos.x + CARD_W / 2;
+            const y1 = pPos.y + CARD_H;
+            const x2 = cPos.x + CARD_W / 2;
+            const y2 = cPos.y;
+            const midY = (y1 + y2) / 2;
+
+            const gap = n.birthMiladi - p.birthMiladi;
+            const validGap = gap >= 15 && gap <= 55;
+
+            const pathD = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+            edgeGroup.appendChild(
+              svgEl("path", {
+                d: pathD,
+                class: validGap ? "svg-edge" : "svg-edge-invalid"
+              })
+            );
+
+            const pillW = 68;
+            const pillH = 18;
+            const pillX = (x1 + x2) / 2 - pillW / 2;
+            const pillY = midY - pillH / 2;
+            edgeGroup.appendChild(
+              svgEl("rect", {
+                x: pillX,
+                y: pillY,
+                width: pillW,
+                height: pillH,
+                rx: 9,
+                class: validGap ? "svg-edge-pill" : "svg-edge-pill-invalid"
+              })
+            );
+            edgeGroup.appendChild(
+              svgEl(
+                "text",
+                {
+                  x: pillX + pillW / 2,
+                  y: pillY + 12.5,
+                  "text-anchor": "middle",
+                  class: validGap ? "svg-edge-text" : "svg-edge-text-invalid"
+                },
+                `Δ ${gap >= 0 ? "+" : ""}${gap} yaş`
+              )
+            );
+          }
+        }
+
+        for (const n of nodes) {
+          const pos = positions.get(n.id);
+          const ev = EVIDENCE_META[n.evidence] || EVIDENCE_META.GUCLU;
+          const arsiv = miladiToArsiv(n.birthMiladi);
+          const g = svgEl("g", { transform: `translate(${pos.x}, ${pos.y})` });
+
+          g.appendChild(
+            svgEl("rect", {
+              x: 0,
+              y: 0,
+              width: CARD_W,
+              height: CARD_H,
+              rx: 8,
+              class: ev.svgCardClass
+            })
+          );
+
+          g.appendChild(
+            svgEl("text", { x: 11, y: 17, class: ev.svgBadgeClass }, `${ev.tag} · Hane ${n.hane}`)
+          );
+
+          const fullName = n.fatherName ? `${n.name} (${n.fatherName})` : n.name;
+          g.appendChild(
+            svgEl("text", { x: 11, y: 36, class: "svg-name" }, truncateText(fullName, 27))
+          );
+
+          const metaLine = `d. ~${n.birthMiladi} (H.${arsiv.hicri}) · ${n.branch}`;
+          g.appendChild(
+            svgEl("text", { x: 11, y: 54, class: "svg-meta" }, truncateText(metaLine, 34))
+          );
+
+          if (n.title) {
+            g.appendChild(
+              svgEl("text", { x: 11, y: 69, class: "svg-meta" }, truncateText(n.title, 34))
+            );
+          }
+
+          g.appendChild(
+            svgEl("text", { x: 11, y: 84, class: "svg-source" }, truncateText(n.source || "doğrulanmadı", 36))
+          );
+
+          cardGroup.appendChild(g);
+        }
+
+        svg.replaceChildren(edgeGroup, cardGroup);
+      }
+
+      function renderNodeTable() {
+        const tbody = byId("node-table-tbody");
+        const nodes = getFilteredNodes();
+        const rows = nodes.map((n) => {
+          const tr = document.createElement("tr");
+          const ev = EVIDENCE_META[n.evidence] || EVIDENCE_META.GUCLU;
+          const arsiv = miladiToArsiv(n.birthMiladi);
+
+          const tdBranch = document.createElement("td");
+          tdBranch.append(el("strong", "", n.branch), document.createElement("br"), el("span", "section-code", `Hane ${n.hane}`));
+
+          const tdName = document.createElement("td");
+          tdName.append(
+            el("strong", "", n.name),
+            document.createElement("br"),
+            el("span", "section-code", n.fatherName ? `Baba: ${n.fatherName}` : "Kök Kayıt")
+          );
+          if (n.title) {
+            tdName.append(document.createElement("br"), el("span", "section-code", n.title));
+          }
+
+          const tdBirth = document.createElement("td");
+          tdBirth.textContent = `${n.birthMiladi} (H. ${arsiv.hicri})`;
+
+          const tdBadge = document.createElement("td");
+          tdBadge.appendChild(el("span", `badge ${ev.badgeClass}`, ev.tag));
+
+          const tdSource = document.createElement("td");
+          tdSource.appendChild(el("span", "mono-code", n.source || "doğrulanmadı"));
+
+          const tdAction = document.createElement("td");
+          const delBtn = el("button", "btn-danger btn-small", "Sil");
+          delBtn.type = "button";
+          delBtn.addEventListener("click", () => {
+            removeNodeById(n.id);
+          });
+          tdAction.appendChild(delBtn);
+
+          tr.append(tdBranch, tdName, tdBirth, tdBadge, tdSource, tdAction);
+          return tr;
+        });
+
+        tbody.replaceChildren(...rows);
+      }
+
+      function removeNodeById(nodeId) {
+        const removed = state.nodes.find((n) => n.id === nodeId);
+        state.nodes = state.nodes.filter((n) => n.id !== nodeId);
+        for (const n of state.nodes) {
+          if (n.parentId === nodeId) {
+            n.parentId = "";
+            if (!n.fatherName && removed) {
+              n.fatherName = removed.name;
+            }
+          }
+        }
+        syncParentDropdown();
+        renderLineageSvg();
+        renderNodeTable();
+        refreshExportPreview();
+      }
+
+      function handleAddNode() {
+        const name = byId("node-name").value.trim();
+        const hane = byId("node-hane").value.trim() || "1";
+        const parentId = byId("node-parent-select").value;
+        const fatherInput = byId("node-father-name").value.trim();
+        const branch = byId("node-branch").value;
+        const rawBirth = Number.parseInt(byId("node-birth").value, 10);
+        const birthScale = byId("node-birth-scale").value;
+        const title = byId("node-title").value.trim();
+        const evidence = byId("node-evidence").value;
+        const source = byId("node-source").value.trim() || "doğrulanmadı";
+        const statusEl = byId("node-form-status");
+
+        if (!name) {
+          statusEl.textContent = "Lütfen eklenecek atanın adını girin.";
+          byId("node-name").focus();
+          return;
+        }
+        if (!Number.isFinite(rawBirth) || rawBirth < 622 || rawBirth > 2026) {
+          statusEl.textContent = "Lütfen geçerli bir doğum yılı girin.";
+          return;
+        }
+
+        let birthMiladi = rawBirth;
+        if (birthScale === "hicri") birthMiladi = hicriToMiladi(rawBirth);
+        else if (birthScale === "rumi") birthMiladi = rumiToMiladi(rawBirth);
+
+        const parentNode = parentId ? state.nodes.find((n) => n.id === parentId) : null;
+        const resolvedFather = parentNode ? parentNode.name : fatherInput;
+
+        const newNode = {
+          id: `N${state.nextCounter}`,
+          parentId: parentNode ? parentNode.id : "",
+          name,
+          fatherName: resolvedFather,
+          title,
+          hane,
+          birthMiladi,
+          evidence: EVIDENCE_META[evidence] ? evidence : "GUCLU",
+          branch,
+          source
+        };
+        state.nextCounter += 1;
+        state.nodes.push(newNode);
+
+        byId("node-name").value = "";
+        byId("node-title").value = "";
+        statusEl.textContent = `Eklendi: ${newNode.name} (d. ~${newNode.birthMiladi}) · ${EVIDENCE_META[newNode.evidence].tag}`;
+
+        syncParentDropdown();
+        renderLineageSvg();
+        renderNodeTable();
+        refreshExportPreview();
+      }
+
+      function buildMermaidCode() {
+        if (state.nodes.length === 0) {
+          return "flowchart TD\n    EMPTY[\"Henüz soy ağacı kaydı eklenmedi\"]";
+        }
+        const lines = ["flowchart TD"];
+        const nodeMap = new Map(state.nodes.map((n) => [n.id, n]));
+        let rootCounter = 0;
+
+        for (const n of state.nodes) {
+          const ev = EVIDENCE_META[n.evidence] || EVIDENCE_META.GUCLU;
+          const arsiv = miladiToArsiv(n.birthMiladi);
+          const rawLabel = `${ev.tag} Hane ${n.hane}: ${n.name}${n.title ? ` (${n.title})` : ""} · d.~${n.birthMiladi} (H.${arsiv.hicri})`;
+          const safeLabel = sanitizeMermaidLabel(rawLabel) || "Kayit";
+          lines.push(`    ${n.id}["${safeLabel}"]`);
+        }
+
+        for (const n of state.nodes) {
+          if (n.parentId && nodeMap.has(n.parentId)) {
+            lines.push(`    ${n.parentId} --> ${n.id}`);
+          } else if (n.fatherName) {
+            rootCounter += 1;
+            const ancId = `A${rootCounter}`;
+            const safeAnc = sanitizeMermaidLabel(`Hane ${n.hane}: ${n.fatherName} (Üst Ata / Baba Adı)`) || "Ata";
+            lines.push(`    ${ancId}["${safeAnc}"]`);
+            lines.push(`    ${ancId} --> ${n.id}`);
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function buildDalgaMarkdownReport() {
+        const wave = Number.parseInt(byId("var-wave").value, 10) || 1;
+        const place = sanitizeMarkdownCell(byId("var-place").value.trim() || "Belirtilmedi");
+        const kaza = sanitizeMarkdownCell(byId("var-kaza").value.trim() || "Belirtilmedi");
+        const surname = sanitizeMarkdownCell(byId("var-surname").value.trim() || "Belirtilmedi");
+        const placeVars = generateOttomanVariants(byId("var-place").value, false).slice(0, 8).map(sanitizeMarkdownCell).join(", ") || "—";
+        const surnameVars = generateOttomanVariants(byId("var-surname").value, true).slice(0, 8).map(sanitizeMarkdownCell).join(", ") || "—";
+
+        const lines = [
+          `# Dalga ${wave} — Osmanlı Arşivi Kanıtlı Soy Kütüğü ve Yerleşim Raporu`,
+          "",
+          "## 1. Dört Altın İpucu ve Katalog Varyant Havuzu",
+          "",
+          `- **Karye / Mahalle ve İdari Bağ:** ${place} (tâbi-i ${kaza}) — doğrulanmadı`,
+          `- **Köy Fonetik Varyantları:** ${placeVars} — doğrulanmadı`,
+          `- **1934 Öncesi Sülale Lakabı Varyantları (${surname}):** ${surnameVars} — doğrulanmadı`,
+        ];
+
+        if (state.lastMiCalc) {
+          const m = state.lastMiCalc;
+          lines.push(
+            `- **Önce Fihrist Poz (Mi) Ofset Planı:** Referans vr. ${sanitizeMarkdownCell(m.sampleVarak)} <-> Mi=${m.sampleMi} (Ofset ${m.offset}) -> Hedef vr. ${sanitizeMarkdownCell(m.targetStart)}-${sanitizeMarkdownCell(m.targetEnd)} için önerilen indirme aralığı Mi=${m.recStart}..${m.recEnd} (${m.recCount} poz, %${m.savedPct} bütçe koruması) — doğrulanmadı`
+          );
+        }
+
+        lines.push(
+          "",
+          "## 2. Kanıt Seviyeli Soy Kütüğü Sentez Tablosu",
+          "",
+          "| Kol | Hane | İsim | Baba Adı | Doğum (M / H) | Kanıt Seviyesi | 1:1 Arşiv Künyesi / Kaynak |",
+          "|-----|------|------|----------|---------------|----------------|----------------------------|"
+        );
+
+        if (state.nodes.length === 0) {
+          lines.push("| — | — | Kayıt eklenmedi | — | — | — | doğrulanmadı |");
+        } else {
+          for (const n of state.nodes) {
+            const ev = EVIDENCE_META[n.evidence] || EVIDENCE_META.GUCLU;
+            const arsiv = miladiToArsiv(n.birthMiladi);
+            lines.push(
+              `| ${sanitizeMarkdownCell(n.branch)} | ${sanitizeMarkdownCell(n.hane)} | ${sanitizeMarkdownCell(n.name)} | ` +
+              `${sanitizeMarkdownCell(n.fatherName || "—")} | ~${n.birthMiladi} (H.${arsiv.hicri}) | ` +
+              `${sanitizeMarkdownCell(ev.tag)} | ${sanitizeMarkdownCell(n.source || "doğrulanmadı")} |`
+            );
+          }
+        }
+
+        lines.push("", "## 3. Mermaid Soy Ağacı Şeması", "", "```mermaid", buildMermaidCode(), "```");
+        return lines.join("\n");
+      }
+
+      function buildExportJson() {
+        const records = state.nodes.map((n) => {
+          const arsiv = miladiToArsiv(n.birthMiladi);
+          const ev = EVIDENCE_META[n.evidence] || EVIDENCE_META.GUCLU;
+          return {
+            id: n.id,
+            parent_id: n.parentId || null,
+            kol: n.branch,
+            hane: n.hane,
+            isim: n.name,
+            baba_adi: n.fatherName || "",
+            unvan: n.title || "",
+            dogum_miladi: n.birthMiladi,
+            dogum_hicri: arsiv.hicri,
+            kanit_seviyesi: ev.tag,
+            kaynak: n.source || "doğrulanmadı"
+          };
+        });
+        return JSON.stringify(
+          {
+            dalga: Number.parseInt(byId("var-wave").value, 10) || 1,
+            karye: byId("var-place").value.trim(),
+            kaza: byId("var-kaza").value.trim(),
+            lakap: byId("var-surname").value.trim(),
+            mi_offset_plan: state.lastMiCalc,
+            records
+          },
+          null,
+          2
+        );
+      }
+
+      function refreshExportPreview() {
+        const area = byId("export-textarea");
+        if (state.exportTab === "mermaid") {
+          area.value = buildMermaidCode();
+        } else if (state.exportTab === "json") {
+          area.value = buildExportJson();
+        } else {
+          area.value = buildDalgaMarkdownReport();
+        }
+      }
+
+      function setExportTab(tab) {
+        state.exportTab = tab;
+        const map = {
+          markdown: "btn-tab-markdown",
+          mermaid: "btn-tab-mermaid",
+          json: "btn-tab-json"
+        };
+        for (const [key, btnId] of Object.entries(map)) {
+          const btn = byId(btnId);
+          if (key === tab) btn.classList.add("btn-tab-active");
+          else btn.classList.remove("btn-tab-active");
+        }
+        refreshExportPreview();
+      }
+
+      function downloadCurrentExport() {
+        const content = byId("export-textarea").value;
+        const extMap = { markdown: "md", mermaid: "mmd", json: "json" };
+        const mimeMap = {
+          markdown: "text/markdown;charset=utf-8",
+          mermaid: "text/plain;charset=utf-8",
+          json: "application/json;charset=utf-8"
+        };
+        const wave = Number.parseInt(byId("var-wave").value, 10) || 1;
+        const ext = extMap[state.exportTab] || "txt";
+        const blob = new Blob([content], { type: mimeMap[state.exportTab] || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `dalga-${wave}-secere-raporu.${ext}`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        byId("export-status").textContent = `İndirildi: dalga-${wave}-secere-raporu.${ext}`;
+      }
+
+      function loadDemoAll() {
+        byId("cal-birth-year").value = "1796";
+        byId("cal-scale").value = "miladi";
+        byId("cal-death-year").value = "1868";
+        byId("cal-kutuk-wall").value = "1882";
+        byId("doc-raw-year").value = "1260";
+        byId("doc-raw-age").value = "48";
+
+        byId("gen-father-birth").value = "1796";
+        byId("gen-child-birth").value = "1824";
+        byId("gen-c1-year").value = "1834";
+        byId("gen-c1-age").value = "10";
+        byId("gen-c2-year").value = "1844";
+        byId("gen-c2-age").value = "21";
+
+        byId("mi-sample-varak").value = "5";
+        byId("mi-sample-mi").value = "9";
+        byId("mi-target-start").value = "29";
+        byId("mi-target-end").value = "33";
+        byId("mi-per-varak").value = "1";
+        byId("mi-margin").value = "1";
+        byId("mi-total").value = "320";
+
+        byId("var-place").value = "Akçapınar";
+        byId("var-kaza").value = "Gökçedağ";
+        byId("var-surname").value = "Demircioğulları";
+        byId("var-wave").value = "1";
+
+        state.nodes = createAnonymousDemoNodes();
+        state.nextCounter = 8;
+
+        renderCalendarExpectations();
+        renderQuickDocYear();
+        renderGenerationMath();
+        renderMiOffset();
+        renderVariantsMatrix();
+        syncParentDropdown();
+        renderLineageSvg();
+        renderNodeTable();
+        refreshExportPreview();
+        byId("node-form-status").textContent = "Anonim kurgusal arşiv demo verisi yüklendi (7 kanıtlı düğüm).";
+      }
+
+      function resetAll() {
+        state.nodes = [];
+        state.nextCounter = 1;
+        byId("node-name").value = "";
+        byId("node-father-name").value = "";
+        byId("node-title").value = "";
+        byId("node-source").value = "";
+        syncParentDropdown();
+        renderLineageSvg();
+        renderNodeTable();
+        refreshExportPreview();
+        byId("node-form-status").textContent = "Soy ağacı sıfırlandı; kendi araştırma kayıtlarınızı girebilirsiniz.";
+      }
+
+      function bindEvents() {
+        byId("btn-load-demo").addEventListener("click", loadDemoAll);
+        byId("btn-reset-all").addEventListener("click", resetAll);
+
+        byId("btn-calc-calendar").addEventListener("click", renderCalendarExpectations);
+        for (const id of ["cal-birth-year", "cal-scale", "cal-death-year", "cal-kutuk-wall"]) {
+          byId(id).addEventListener("input", renderCalendarExpectations);
+          byId(id).addEventListener("change", renderCalendarExpectations);
+        }
+
+        for (const id of ["doc-raw-year", "doc-raw-age"]) {
+          byId(id).addEventListener("input", renderQuickDocYear);
+        }
+
+        byId("btn-calc-gen").addEventListener("click", renderGenerationMath);
+        for (const id of ["gen-father-birth", "gen-child-birth", "gen-c1-year", "gen-c1-age", "gen-c2-year", "gen-c2-age"]) {
+          byId(id).addEventListener("input", renderGenerationMath);
+        }
+
+        byId("btn-calc-mi").addEventListener("click", () => {
+          renderMiOffset();
+          refreshExportPreview();
+        });
+        for (const id of ["mi-sample-varak", "mi-sample-mi", "mi-target-start", "mi-target-end", "mi-per-varak", "mi-margin", "mi-total"]) {
+          byId(id).addEventListener("input", () => {
+            renderMiOffset();
+            refreshExportPreview();
+          });
+          byId(id).addEventListener("change", () => {
+            renderMiOffset();
+            refreshExportPreview();
+          });
+        }
+
+        byId("btn-calc-variants").addEventListener("click", renderVariantsMatrix);
+        for (const id of ["var-place", "var-kaza", "var-surname", "var-wave"]) {
+          byId(id).addEventListener("input", renderVariantsMatrix);
+        }
+
+        byId("btn-add-node").addEventListener("click", handleAddNode);
+        byId("btn-clear-tree").addEventListener("click", resetAll);
+        byId("tree-filter-branch").addEventListener("change", () => {
+          renderLineageSvg();
+          renderNodeTable();
+        });
+
+        byId("btn-tab-markdown").addEventListener("click", () => setExportTab("markdown"));
+        byId("btn-tab-mermaid").addEventListener("click", () => setExportTab("mermaid"));
+        byId("btn-tab-json").addEventListener("click", () => setExportTab("json"));
+
+        byId("btn-copy-output").addEventListener("click", () => {
+          copyTextWithFeedback(
+            byId("export-textarea").value,
+            byId("export-status"),
+            "Çıktı panoya kopyalandı."
+          );
+        });
+        byId("btn-download-output").addEventListener("click", downloadCurrentExport);
+      }
+
+      bindEvents();
+      loadDemoAll();
+    })();
+  </script>
+</body>
+</html>
