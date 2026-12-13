@@ -4,8 +4,8 @@
 > Bu açık kaynaklı yapay zekâ becerisi (**Agent Skill**), şifrenizi hiçbir yere vermeden **T.C. Cumhurbaşkanlığı Devlet Arşivleri Başkanlığı Kataloğu** ve indirdiğiniz orijinal Osmanlıca el yazması defterler üzerinden **anne ve baba tarafı soy ağacınızı**, **köyünüzün eski adını ve tarihini** 1:1 piksel belge kesitleriyle **1500'lü yıllara kadar** kanıtlı biçimde indirmenizi sağlar.  
 > *Bu çalışma, **Said Sürücü**'nün seminerinden hareketle hazırlanmış ve geliştirilmiştir; ufuk açıcı katkıları için kendisine içtenlikle teşekkür ederiz.*
 
-> **Yeni — Tarayıcıda Sıfır Bağımlılıklı İnteraktif Atölye (`index.html`):**  
-> Kurulum yapmadan doğrudan **[`https://deswear.github.io/devlet-arsivleri-soykutugu/`](https://deswear.github.io/devlet-arsivleri-soykutugu/)** üzerinden veya depo kökündeki [`index.html`](./index.html) dosyasına çift tıklayarak çevrimdışı (%100 istemci taraflı, `connect-src 'none'` SHA-256 CSP korumalı) **Hicrî/Rûmî Yaş Beklentisi Motoru**, **Kuşak Matematiği**, **`Varak ↔ Poz (Mi)` Bütçe Hesaplayıcı**, **Osmanlıca Fonetik Varyant Matrisi** ve **Kanıtlı `SVG` Soy Ağacı + Dalga Raporu** atölyesini kullanabilirsiniz.
+> **Yeni (v2) — Tarayıcıda Sıfır Bağımlılıklı İnteraktif Şecere & Paleografya Atölyesi (`index.html`):**  
+> Kurulum yapmadan doğrudan **[`https://deswear.github.io/devlet-arsivleri-soykutugu/`](https://deswear.github.io/devlet-arsivleri-soykutugu/)** üzerinden veya depo kökündeki [`index.html`](./index.html) dosyasına çift tıklayarak çevrimdışı (%100 istemci taraflı, `connect-src 'none'` SHA-256 CSP korumalı) **Hicrî/Rûmî Yaş Beklentisi Motoru**, **Kuşak Matematiği**, **`Varak ↔ Poz (Mi)` Bütçe Hesaplayıcı**, **Osmanlıca Fonetik Varyant Matrisi**, **Tarayıcı İçi 1:1 Paleografya Varak & Satır Büyüteci (`<canvas>` — Mavi Filigran Bastırma & Sağ/Sol Varak Ayırıcı)** ve **Baskıya Hazır Aile & Köy Tarihçesi Kitapçığı (*Ortsgeschichte* / PDF & HTML)** atölyesini kullanabilirsiniz.
 
 ---
 
@@ -232,13 +232,18 @@ Lütfen `devlet-arsivleri-soykutugu` becerisini etkinleştirerek tahmin yürütm
 
 ## 9. İnteraktif Şecere Atölyesi (`index.html`) ve `crop_and_verify.py` CLI Komutları
 
-### A. Tarayıcıda Sıfır Bağımlılıklı Web Atölyesi (`index.html`)
+### A. Tarayıcıda Sıfır Bağımlılıklı Web Atölyesi v2 (`index.html`)
 
-Depo kökündeki [`index.html`](./index.html) (veya GitHub Pages üzerinde **`https://deswear.github.io/devlet-arsivleri-soykutugu/`**) hiçbir sunucu veya internet bağlantısı gerektirmeden çalışır (`default-src 'none'`, `connect-src 'none'`, SHA-256 `script-src` + `style-src` CSP korumalı; verileriniz tarayıcıdan dışarı çıkmaz):
+Depo kökündeki [`index.html`](./index.html) (veya GitHub Pages üzerinde **`https://deswear.github.io/devlet-arsivleri-soykutugu/`**) hiçbir sunucu veya internet bağlantısı gerektirmeden çalışır (`default-src 'none'`, `connect-src 'none'`, `img-src 'self' data: blob:`, SHA-256 `script-src` + `style-src` CSP korumalı; verileriniz tarayıcıdan asla dışarı çıkmaz):
 
 - **Çift Yönlü Hicrî / Rûmî ↔ Milâdî Takvim & Sayım Yaş Beklentisi Motoru:** Atanın doğum yılını girdiğinizde **1831 İlk Nüfus**, **1835–38 İmam-Muhtar (`A.{RSK.d`)**, **1840–48 Nüfus (`NFS.d`)**, **1844–45 Temettuat (`ML.VRD.TMT.d`)** ve **1881–1905 Esas Kütük** serilerinde beklenen `sinn` (yaş ±3 taşra payı) değerlerini ve **"Kütük Duvarı"** öncesi vefat durumlarında yalnızca çocuğunun *Baba Adı* hanesinde aranma kuralını otomatik hesaplar.
 - **Kuşak Matematiği (`15–55` Yaş Farkı & `+ΔYıl ± 3` Çapraz Sayım) + Bütçe Koruyan `Varak ↔ Poz (Mi)` Ofset Hesaplayıcı:** Baba-evlat biyolojik yaş farkını ve iki sayım arasındaki yaş artışını denetler; fihristteki örnek `Varak ↔ Mi` çiftinden hedef köyün nokta atışı e-Satış indirme aralığını hesaplayarak yüzlerce sayfalık defterin boşuna satın alınmasını önler.
 - **Osmanlıca Fonetik Varyant Matrisi & Kanıtlı `SVG` Soy Ağacı + Dalga Raporu Çıktısı:** Yer ve sülale adları için `k/g/ğ`, `t/d`, `b/p`, `c/ç` ve `-oğulları/-zâde/-gil/-uşağı` varyantlarını üretir; `[KESİN KANIT]`, `[GÜÇLÜ EŞLEŞME]`, `[İSİM İZİ]` rozetli canlı `SVG` şecere çizer ve tek tıkla `verify-citations` uyumlu **Markdown Dalga Raporu**, **Mermaid Kodu** ve **JSON** dışa aktarır.
+- **Tarayıcı İçi 1:1 Paleografya Varak & Satır Büyüteci (`<canvas>` — v2):** Bilgisayarınızdaki yerel `.jpg / .jpeg / .png / .webp` arşiv sayfalarını (`≤ 25 MB` dosya boyutu, `≤ 36 MP` dekompresyon bombası ve EPS/PDF imza korumasıyla) veya tek tıkla üretilen **sentetik kurgusal Osmanlı Nüfus Defteri (`NFS.d`) örnek varağını** tarayıcı dışına çıkarmadan işler:
+  1. **Çift Sayfa Defter Varak Ayırıcı:** Osmanlı defterlerinin sağdan sola düzenine uygun `Tam Poz` · `Sağ Varak (1b / Sağ Sayfa)` · `Sol Varak (2a / Sol Sayfa)` görünümü.
+  2. **Mürekkep & Filigran Okuma Filtreleri:** `Orijinal` · `Yüksek Kontrast (Soluk Mürekkep)` · `Negatif / Ters Ton` · **`Mavi Filigran Bastırma (Kırmızı/Luminans Kanalı İzolasyonu)`** (mavi arşiv filigranını bastırıp silik siyah mürekkebi öne çıkarır).
+  3. **`1x – 6x` 1:1 Piksel Kesit Tuvali (`#loupeCanvas`) & Satır Cetveli:** Yatay okuma kılavuz çizgili 1:1 piksel yakınlaştırma, satır odağı kilitleme ve fon künyesi + transkripsiyon notu işlenmiş **kanıt kesiti (`.png`)** indirme.
+- **Baskıya Hazır "Aile & Köy Tarihçesi Kitapçığı" (*Ortsgeschichte* & `@media print` — v2):** Mevcut soy ağacı düğümlerinden kapak başlığı, **`Vilâyet → Sancak → Kazâ → Nâhiye → Karye`** idari evrim zinciri, kuşak kuşak kanıtlı şecere sentezi (`[KESİN KANIT] / [GÜÇLÜ EŞLEŞME] / [İSİM İZİ]`), vektörel `SVG` soy ağacı ve tam arşiv künyeleri tablosu içeren `#bookletPreview` kitapçığını oluşturur; **`🖨️ Kitapçığı Yazdır / PDF Kaydet`** (`window.print()`) veya **sıfır `<script>` ve katı SHA-256 `style-src` CSP korumalı bağımsız çevrimdışı HTML kitapçık** olarak indirilebilir.
 
 ### B. Python CLI (`scripts/crop_and_verify.py`) Komut Örnekleri
 

@@ -1500,6 +1500,364 @@ class TestIndexHtmlSecereAtolyesiSecurityAndE2E(unittest.TestCase):
         self.assertEqual(page_errors, [], f"Sayfa çalışma zamanı hatası: {page_errors}")
 
 
+class TestIndexHtmlV2PaleographyAndBookletE2E(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.index_path = Path(__file__).resolve().parent.parent / "index.html"
+
+    def test_v2_static_elements_print_media_and_blob_img_csp(self):
+        html = self.index_path.read_text(encoding="utf-8")
+        for required_token in (
+            'id="sec-paleography"',
+            'id="varakCanvas"',
+            'id="loupeCanvas"',
+            'id="paleo-file-input"',
+            'id="btn-load-sample-varak"',
+            'id="paleo-varak-mode"',
+            'id="paleo-filter-mode"',
+            'id="paleo-zoom"',
+            'id="paleo-ruler-toggle"',
+            'id="btn-download-crop"',
+            'id="sec-booklet"',
+            'id="bookletPreview"',
+            'id="btn-print-booklet"',
+            'id="btn-download-booklet-html"',
+            "@media print",
+            "img-src 'self' data: blob:",
+        ):
+            self.assertIn(required_token, html, f"Beklenen v2 bileşeni eksik: {required_token}")
+
+    def test_v2_paleography_canvas_varak_split_dewatermark_upload_shield_and_crop_e2e(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("Playwright kurulu değil")
+
+        console_msgs: list[tuple[str, str]] = []
+        page_errors: list[str] = []
+
+        with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
+            td_path = Path(td)
+            browser = p.chromium.launch(headless=True)
+            try:
+                context = browser.new_context(accept_downloads=True)
+                page = context.new_page()
+                page.on("console", lambda msg: console_msgs.append((msg.type, msg.text)))
+                page.on("pageerror", lambda err: page_errors.append(str(err)))
+                page.goto(self.index_path.as_uri(), wait_until="load")
+
+                # 1) Sample synthetic NFS.d varak loaded in Full Spread (1200x800)
+                page.click("#btn-load-sample-varak")
+                meta_full = page.locator("#paleo-meta-strip").inner_text()
+                self.assertIn("Kaynak: 1200x800 px", meta_full)
+                self.assertIn("Tam Poz (Çift Sayfa)): 1200x800 px (x=0)", meta_full)
+
+                # 2) Right Varak (1b / Sağ Sayfa) & Left Varak (2a / Sol Sayfa) splitting
+                page.click("#btn-varak-right")
+                meta_right = page.locator("#paleo-meta-strip").inner_text()
+                self.assertIn("Sağ Varak (1b / Sağ Sayfa)): 600x800 px (x=600)", meta_right)
+
+                page.click("#btn-varak-left")
+                meta_left = page.locator("#paleo-meta-strip").inner_text()
+                self.assertIn("Sol Varak (2a / Sol Sayfa)): 600x800 px (x=0)", meta_left)
+
+                # 3) Blue Watermark Suppression filter ('dewatermark') vs 'original'
+                # Focus on right varak watermark band over clean paper (x ~ 18% of right varak, y ~ 49% -> y=392 in 372..424 watermark band)
+                page.click("#btn-varak-right")
+                page.uncheck("#paleo-ruler-toggle")
+                page.evaluate(
+                    """() => {
+                        const z = document.getElementById('paleo-zoom');
+                        z.value = '2';
+                        z.dispatchEvent(new Event('input', { bubbles: true }));
+                        const fx = document.getElementById('paleo-focus-x');
+                        fx.value = '16';
+                        fx.dispatchEvent(new Event('input', { bubbles: true }));
+                        const fy = document.getElementById('paleo-focus-y');
+                        fy.value = '48';
+                        fy.dispatchEvent(new Event('input', { bubbles: true }));
+                    }"""
+                )
+
+                orig_sample = page.evaluate(
+                    """() => {
+                        const c = document.getElementById('loupeCanvas');
+                        const ctx = c.getContext('2d');
+                        // Find most blue-dominant watermark pixel and darkest ink pixel in loupe
+                        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+                        let maxBlueDiff = -255;
+                        let maxBlueIdx = 0;
+                        let minLum = 999;
+                        let minInkIdx = 0;
+                        for (let i = 0; i < data.length; i += 4) {
+                            const r = data[i], g = data[i + 1], b = data[i + 2];
+                            const diff = b - r;
+                            if (diff > maxBlueDiff) { maxBlueDiff = diff; maxBlueIdx = i; }
+                            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                            if (lum < minLum) { minLum = lum; minInkIdx = i; }
+                        }
+                        return {
+                            maxBlueDiff,
+                            wmPixel: [data[maxBlueIdx], data[maxBlueIdx + 1], data[maxBlueIdx + 2]],
+                            wmIndex: maxBlueIdx,
+                            minLum,
+                            inkIndex: minInkIdx
+                        };
+                    }"""
+                )
+                self.assertGreater(orig_sample["maxBlueDiff"], 40, f"Örnek varakta mavi filigran pikseli bulunamadı: {orig_sample}")
+                self.assertLess(orig_sample["minLum"], 110, f"Örnek varakta koyu mürekkep pikseli bulunamadı: {orig_sample}")
+
+                # Switch to 'dewatermark' (Mavi Filigran Bastırma) and verify watermark pixel turns bright neutral paper while ink stays dark
+                page.select_option("#paleo-filter-mode", "dewatermark")
+                dewm_sample = page.evaluate(
+                    """(indices) => {
+                        const c = document.getElementById('loupeCanvas');
+                        const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                        const wi = indices.wmIndex;
+                        const ii = indices.inkIndex;
+                        return {
+                            wmAfter: [data[wi], data[wi + 1], data[wi + 2]],
+                            inkAfter: [data[ii], data[ii + 1], data[ii + 2]]
+                        };
+                    }""",
+                    {"wmIndex": orig_sample["wmIndex"], "inkIndex": orig_sample["inkIndex"]},
+                )
+                wm_r, wm_g, wm_b = dewm_sample["wmAfter"]
+                ink_r, ink_g, _ = dewm_sample["inkAfter"]
+                self.assertGreaterEqual(wm_r, 225, f"Mavi filigran bastırılmadı: {dewm_sample}")
+                self.assertGreaterEqual(wm_g, 225, f"Mavi filigran bastırılmadı: {dewm_sample}")
+                self.assertLessEqual(abs(wm_b - wm_r), 12, f"Mavi kanal fazlalığı temizlenmedi: {dewm_sample}")
+                self.assertLess(ink_r, 95, f"Siyah mürekkep koruma altında koyu kalmadı: {dewm_sample}")
+                self.assertLess(ink_g, 95)
+
+                # Also exercise contrast & invert filters + ruler toggle + 5x zoom
+                page.select_option("#paleo-filter-mode", "contrast")
+                page.select_option("#paleo-filter-mode", "invert")
+                page.select_option("#paleo-filter-mode", "dewatermark")
+                page.check("#paleo-ruler-toggle")
+                page.evaluate(
+                    """() => {
+                        const z = document.getElementById('paleo-zoom');
+                        z.value = '5';
+                        z.dispatchEvent(new Event('input', { bubbles: true }));
+                    }"""
+                )
+                self.assertEqual(page.locator("#paleo-zoom-label").inner_text(), "5x")
+
+                # 4) Download 1:1 annotated evidence crop (.png) and verify via open_image_safely
+                page.fill("#paleo-citation", "BOA, NFS.d. 9903, vr. 1b, Mi=18")
+                page.fill("#paleo-note", "Hane 14: Mehmed bin Halil, sinn 16")
+                with page.expect_download() as dl_info:
+                    page.click("#btn-download-crop")
+                crop_download = dl_info.value
+                self.assertTrue(crop_download.suggested_filename.endswith("_5x_kesit.png"))
+                saved_crop_png = td_path / crop_download.suggested_filename
+                crop_download.save_as(str(saved_crop_png))
+                with open_image_safely(saved_crop_png) as crop_im:
+                    self.assertEqual(crop_im.format, "PNG")
+                    self.assertEqual(crop_im.size, (540, 336))
+
+                # 5) Local valid image upload (left half dark red, right half dark green) + right/left split check
+                local_spread = td_path / "yerel_defter.png"
+                spread_img = Image.new("RGB", (320, 200), color=(180, 40, 40))
+                right_half = Image.new("RGB", (160, 200), color=(30, 150, 60))
+                spread_img.paste(right_half, (160, 0))
+                spread_img.save(local_spread, format="PNG")
+
+                page.select_option("#paleo-filter-mode", "original")
+                page.set_input_files("#paleo-file-input", str(local_spread))
+                page.wait_for_function(
+                    "() => document.getElementById('paleo-status-banner').innerText.includes('320x200 px')"
+                )
+                page.click("#btn-varak-right")
+                right_center_rgb = page.evaluate(
+                    """() => {
+                        const c = document.getElementById('varakCanvas');
+                        const d = c.getContext('2d').getImageData(10, 10, 1, 1).data;
+                        return [d[0], d[1], d[2]];
+                    }"""
+                )
+                self.assertGreater(right_center_rgb[1], right_center_rgb[0] + 60)
+
+                page.click("#btn-varak-left")
+                left_center_rgb = page.evaluate(
+                    """() => {
+                        const c = document.getElementById('varakCanvas');
+                        const d = c.getContext('2d').getImageData(10, 10, 1, 1).data;
+                        return [d[0], d[1], d[2]];
+                    }"""
+                )
+                self.assertGreater(left_center_rgb[0], left_center_rgb[1] + 60)
+
+                # 6) Upload security shield: reject disguised EPS & >36 MP PNG decompression bomb
+                disguised_eps = td_path / "evil_eps.jpg"
+                disguised_eps.write_bytes(b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\nshowpage\n")
+                page.set_input_files("#paleo-file-input", str(disguised_eps))
+                page.wait_for_function(
+                    "() => document.getElementById('paleo-status-banner').innerText.includes('Reddedildi')"
+                )
+                self.assertIn("EPS", page.locator("#paleo-status-banner").inner_text())
+
+                bomb_49mp = td_path / "bomb_49mp.png"
+                Image.new("1", (7000, 7000), 0).save(bomb_49mp, format="PNG")
+                page.set_input_files("#paleo-file-input", str(bomb_49mp))
+                page.wait_for_function(
+                    "() => document.getElementById('paleo-status-banner').innerText.includes('36 MP')"
+                )
+                self.assertIn("Dekompresyon bombası", page.locator("#paleo-status-banner").inner_text())
+
+                context.close()
+            finally:
+                browser.close()
+
+        self.assertEqual(console_msgs, [], f"Tarayıcı konsol hatası/uyarısı: {console_msgs}")
+        self.assertEqual(page_errors, [], f"Sayfa çalışma zamanı hatası: {page_errors}")
+
+    def test_v2_ortsgeschichte_booklet_print_and_standalone_csp_xss_e2e(self):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("Playwright kurulu değil")
+
+        console_msgs: list[tuple[str, str]] = []
+        page_errors: list[str] = []
+
+        with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
+            td_path = Path(td)
+            browser = p.chromium.launch(headless=True)
+            try:
+                context = browser.new_context(accept_downloads=True)
+                page = context.new_page()
+                page.on("console", lambda msg: console_msgs.append((msg.type, msg.text)))
+                page.on("pageerror", lambda err: page_errors.append(str(err)))
+                page.goto(self.index_path.as_uri(), wait_until="load")
+
+                # 1) Default demo booklet preview structure
+                preview_text = page.locator("#bookletPreview").inner_text()
+                self.assertIn("Demircioğulları Ailesi ve Akçapınar Karyesi Tarihçesi", preview_text)
+                self.assertIn("Hüdâvendigâr Vilâyeti", preview_text)
+                self.assertIn("Karesi Sancağı", preview_text)
+                self.assertIn("Gökçedağ Kazâsı", preview_text)
+                self.assertIn("Merkez Nâhiyesi", preview_text)
+                self.assertIn("Akçapınar Karyesi", preview_text)
+                self.assertIn("1. Kuşak", preview_text)
+                self.assertIn("[KESİN KANIT]", preview_text)
+                self.assertIn("[GÜÇLÜ EŞLEŞME]", preview_text)
+                self.assertIn("[İSİM İZİ]", preview_text)
+                self.assertGreaterEqual(page.locator("#booklet-lineage-svg rect").count(), 7)
+
+                # 2) Inject adversarial XSS / HTML / attribute payloads into booklet & genealogy node
+                page.fill("#booklet-title", 'Kitapçık <script>window.__xss=1</script><img src=x onerror="window.__xss=2">')
+                page.fill("#booklet-vilayet", 'Hüdâvendigâr" onload="window.__xss=3')
+                page.fill("#node-name", "Hüseyin <svg onload=window.__xss=4>")
+                page.select_option("#node-parent-select", "N6")
+                page.fill("#node-birth", "1880")
+                page.fill("#node-source", "BOA, NFS.d. 9912, vr. 5a ' onclick='window.__xss=5")
+                page.click("#btn-add-node")
+                page.click("#btn-build-booklet")
+
+                self.assertIsNone(page.evaluate("() => window.__xss"))
+                self.assertEqual(page.locator("#bookletPreview script").count(), 0)
+                self.assertEqual(page.locator("#bookletPreview img").count(), 0)
+                self.assertIn("Kitapçık <script>window.__xss=1</script>", page.locator("#bookletPreview").inner_text())
+
+                # 3) Verify window.print() trigger and @media print layout isolation
+                page.evaluate("() => { window.__printCount = 0; window.print = () => { window.__printCount += 1; }; }")
+                page.click("#btn-print-booklet")
+                self.assertEqual(page.evaluate("() => window.__printCount"), 1)
+
+                page.emulate_media(media="print")
+                print_visibility = page.evaluate(
+                    """() => ({
+                        headerDisplay: getComputedStyle(document.querySelector('.atelier-header')).display,
+                        paleoDisplay: getComputedStyle(document.getElementById('sec-paleography')).display,
+                        controlsDisplay: getComputedStyle(document.querySelector('.booklet-controls-panel')).display,
+                        bookletDisplay: getComputedStyle(document.getElementById('bookletPreview')).display
+                    })"""
+                )
+                self.assertEqual(print_visibility["headerDisplay"], "none")
+                self.assertEqual(print_visibility["paleoDisplay"], "none")
+                self.assertEqual(print_visibility["controlsDisplay"], "none")
+                self.assertEqual(print_visibility["bookletDisplay"], "block")
+                page.emulate_media(media="screen")
+
+                # 4) Download standalone offline Booklet HTML & audit zero-script + exact SHA-256 style-src CSP + XSS escaping
+                with page.expect_download() as dl_booklet_info:
+                    page.click("#btn-download-booklet-html")
+                booklet_dl = dl_booklet_info.value
+                saved_booklet_html = td_path / booklet_dl.suggested_filename
+                booklet_dl.save_as(str(saved_booklet_html))
+
+                raw_booklet = saved_booklet_html.read_bytes()
+                self.assertNotIn(b"\r\n", raw_booklet, "İndirilen kitapçık HTML LF-normalize olmalı.")
+                booklet_str = raw_booklet.decode("utf-8")
+
+                # Zero <script> / <img> elements, zero inline style=, zero inline on*= event attributes via real HTML parser
+                from html.parser import HTMLParser
+
+                class _BookletDomAuditor(HTMLParser):
+                    def __init__(self):
+                        super().__init__()
+                        self.tags: list[str] = []
+                        self.bad_attrs: list[tuple[str, str]] = []
+
+                    def handle_starttag(self, tag, attrs):
+                        t = tag.lower()
+                        self.tags.append(t)
+                        for k, _ in attrs:
+                            kl = k.lower()
+                            if kl == "style" or kl.startswith("on"):
+                                self.bad_attrs.append((t, kl))
+
+                auditor = _BookletDomAuditor()
+                auditor.feed(booklet_str)
+                self.assertNotIn("script", auditor.tags)
+                self.assertNotIn("img", auditor.tags)
+                self.assertEqual(auditor.bad_attrs, [], f"Kitapçık HTML etiketlerinde yasaklı öznitelik: {auditor.bad_attrs}")
+                self.assertIsNone(re.search(r"<script\b", booklet_str, flags=re.IGNORECASE))
+                self.assertIn("&lt;script&gt;window.__xss=1&lt;/script&gt;", booklet_str)
+                self.assertIn("&lt;img src=x", booklet_str)
+                self.assertIn("&lt;svg onload=window.__xss=4&gt;", booklet_str)
+
+                csp_match = re.search(
+                    r'<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"\s*>',
+                    booklet_str,
+                    flags=re.IGNORECASE,
+                )
+                self.assertIsNotNone(csp_match)
+                booklet_csp = csp_match.group(1)
+                self.assertIn("default-src 'none'", booklet_csp)
+                self.assertIn("img-src data:", booklet_csp)
+                self.assertIn("connect-src 'none'", booklet_csp)
+                self.assertNotIn("script-src", booklet_csp)
+                self.assertNotIn("unsafe-inline", booklet_csp)
+
+                booklet_styles = re.findall(r"<style>(.*?)</style>", booklet_str, flags=re.DOTALL)
+                self.assertEqual(len(booklet_styles), 1)
+                expected_booklet_style_hash = "sha256-" + base64.b64encode(
+                    hashlib.sha256(booklet_styles[0].encode("utf-8")).digest()
+                ).decode("ascii")
+                self.assertIn(f"style-src '{expected_booklet_style_hash}'", booklet_csp)
+
+                # 5) Open downloaded standalone booklet HTML in a fresh Chromium page -> 0 CSP/console/pageerror & XSS blocked
+                booklet_page = context.new_page()
+                booklet_page.on("console", lambda msg: console_msgs.append((msg.type, msg.text)))
+                booklet_page.on("pageerror", lambda err: page_errors.append(str(err)))
+                booklet_page.goto(saved_booklet_html.as_uri(), wait_until="load")
+                self.assertIsNone(booklet_page.evaluate("() => window.__xss"))
+                self.assertGreaterEqual(booklet_page.locator("svg.lineage-svg rect").count(), 8)
+                self.assertIn("1. İdari Evrim Özeti", booklet_page.locator("body").inner_text())
+
+                context.close()
+            finally:
+                browser.close()
+
+        self.assertEqual(console_msgs, [], f"Tarayıcı konsol hatası/uyarısı: {console_msgs}")
+        self.assertEqual(page_errors, [], f"Sayfa çalışma zamanı hatası: {page_errors}")
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
