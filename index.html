@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-OiIzlk9hAiMCLnNfu2A8lp8RXya3+7OmRpWlxbof2z4='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-raFAEYbPNLiofoszaNMYsSYfNbpXapGb4LqgVsexq4A='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi v2 — Devlet Arşivleri Soykütüğü</title>
   <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset, 1:1 paleografya varak ve satır büyüteci (canvas) ve baskılık aile-köy tarihçesi kitapçığı atölyesi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
@@ -1025,7 +1025,6 @@
         height: auto;
       }
     }
-  
 
 /* === Swiss Modernist Museum-Catalog Flat Folio Layer === */
 body {
@@ -1038,6 +1037,8 @@ body {
   border-bottom: 1px solid #3B2F2F !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 .section-nav {
   background: transparent !important;
@@ -1045,6 +1046,8 @@ body {
   border-bottom: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 .workbench-section {
   background: transparent !important;
@@ -1052,6 +1055,8 @@ body {
   border-top: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 .sub-panel, .stat-box, .table-wrap {
   background: transparent !important;
@@ -1059,25 +1064,83 @@ body {
   border-bottom: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 .callout {
-  background: #EFECE2 !important;
+  background: transparent !important;
   border: none !important;
   border-left: 2px solid #8B2635 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding: 6px 0 6px 16px !important;
 }
-.privacy-seal, .badge, .chip, button, input, select, textarea {
+.privacy-seal, .badge, .chip {
+  background: transparent !important;
+  border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  padding: 0 !important;
+  color: #8B2635 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+}
+input[type=text], input[type=number], select {
+  background: transparent !important;
+  color: #3B2F2F !important;
+  border: none !important;
+  border-bottom: 1px solid #B8AEA0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 6px !important;
+}
+textarea {
+  background: transparent !important;
+  color: #3B2F2F !important;
+  border: none !important;
+  border-top: 1px solid #D6CFC2 !important;
+  border-bottom: 1px solid #B8AEA0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-bottom: 2px solid #8B2635 !important;
+  outline: none !important;
+}
+button, .btn-secondary {
+  background: transparent !important;
+  color: #3B2F2F !important;
+  border: none !important;
+  border-bottom: 1px solid #B8AEA0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 7px 2px !important;
+}
+button:hover, .btn-secondary:hover {
+  color: #8B2635 !important;
+  border-bottom-color: #8B2635 !important;
+}
+button.btn-primary {
+  background: #8B2635 !important;
+  color: #F5F2EA !important;
+  border: none !important;
+  padding: 10px 20px !important;
+}
+button.btn-primary:hover { background: #6D1D29 !important; color: #F5F2EA !important; }
+button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !important; }
+.btn-tab-active {
+  color: #8B2635 !important;
+  border-bottom: 2px solid #8B2635 !important;
 }
 .varak-canvas, .svg-canvas-frame {
-  border: 1px solid #D6CFC2 !important;
+  border: none !important;
+  border-top: 1px solid #D6CFC2 !important;
+  border-bottom: 1px solid #D6CFC2 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  background: #FAF8F2 !important;
+  background: transparent !important;
 }
-
 </style>
 </head>
 <body>
