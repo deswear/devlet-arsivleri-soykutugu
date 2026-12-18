@@ -1,5 +1,7 @@
 # Devlet Arşivleri Soy Kütüğü ve Köy Tarihi Araştırma Becerisi (`devlet-arsivleri-soykutugu`)
 
+![Archive Atelier — 1500–1928 Paleography & Lineage (Swiss Modernist)](docs/swiss-hero.png)
+
 > **e-Devlet Alt-Üst Soy Bilgisi** belgeniz belli bir tarihte kesiliyor mu?  
 > Bu açık kaynaklı yapay zekâ becerisi (**Agent Skill**), şifrenizi hiçbir yere vermeden **T.C. Cumhurbaşkanlığı Devlet Arşivleri Başkanlığı Kataloğu** ve indirdiğiniz orijinal Osmanlıca el yazması defterler üzerinden **anne ve baba tarafı soy ağacınızı**, **köyünüzün eski adını ve tarihini** 1:1 piksel belge kesitleriyle **1500'lü yıllara kadar** kanıtlı biçimde indirmenizi sağlar.  
 > *Bu çalışma, **Said Sürücü**'nün seminerinden hareketle hazırlanmış ve geliştirilmiştir; ufuk açıcı katkıları için kendisine içtenlikle teşekkür ederiz.*

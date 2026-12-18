@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-ZTCJsyFFdhMlg5xqp0v7+jIOybMiOcVRpMtwcfS7fHo='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-OiIzlk9hAiMCLnNfu2A8lp8RXya3+7OmRpWlxbof2z4='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi v2 — Devlet Arşivleri Soykütüğü</title>
   <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset, 1:1 paleografya varak ve satır büyüteci (canvas) ve baskılık aile-köy tarihçesi kitapçığı atölyesi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
   <style>
     :root {
-      --bg-vellum: hsl(38, 34%, 95%);
-      --bg-paper: hsl(39, 40%, 98%);
-      --bg-recessed: hsl(36, 25%, 91%);
-      --bg-ink-wash: hsl(194, 30%, 94%);
-      --ink-primary: hsl(215, 32%, 15%);
-      --ink-secondary: hsl(215, 18%, 34%);
-      --ink-muted: hsl(215, 13%, 48%);
-      --border-subtle: hsl(34, 22%, 82%);
-      --border-strong: hsl(32, 24%, 68%);
-      --accent-seal: hsl(191, 56%, 24%);
-      --accent-seal-hover: hsl(191, 60%, 19%);
-      --accent-seal-soft: hsl(191, 38%, 92%);
-      --accent-rubric: hsl(6, 62%, 39%);
+      --bg-vellum: #F5F2EA;
+      --bg-paper: #F5F2EA;
+      --bg-recessed: #EFECE2;
+      --bg-ink-wash: #EFECE2;
+      --ink-primary: #3B2F2F;
+      --ink-secondary: #5C4F4A;
+      --ink-muted: #72665E;
+      --border-subtle: #D6CFC2;
+      --border-strong: #B8AEA0;
+      --accent-seal: #8B2635;
+      --accent-seal-hover: #6D1D29;
+      --accent-seal-soft: #F3E6E8;
+      --accent-rubric: #8B2635;
       --accent-rubric-bg: hsl(6, 68%, 95%);
       --accent-rubric-border: hsl(6, 48%, 76%);
       --accent-ochre: hsl(34, 72%, 34%);
@@ -33,11 +33,11 @@
       --accent-slate: hsl(212, 18%, 40%);
       --accent-slate-bg: hsl(210, 24%, 93%);
       --accent-slate-border: hsl(210, 20%, 76%);
-      --shadow-paper: 0 2px 6px hsla(30, 28%, 18%, 0.05), 0 10px 26px hsla(30, 28%, 18%, 0.06);
-      --shadow-inset: inset 0 1px 2px hsla(30, 25%, 18%, 0.06);
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
+      --shadow-paper: none;
+      --shadow-inset: none;
+      --radius-sm: 0px;
+      --radius-md: 0px;
+      --radius-lg: 0px;
       --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
@@ -1025,7 +1025,60 @@
         height: auto;
       }
     }
-  </style>
+  
+
+/* === Swiss Modernist Museum-Catalog Flat Folio Layer === */
+body {
+  background: #F5F2EA !important;
+  color: #3B2F2F !important;
+}
+.atelier-header {
+  background: #F5F2EA !important;
+  border: none !important;
+  border-bottom: 1px solid #3B2F2F !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.section-nav {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #D6CFC2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.workbench-section {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid #D6CFC2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.sub-panel, .stat-box, .table-wrap {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #D6CFC2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.callout {
+  background: #EFECE2 !important;
+  border: none !important;
+  border-left: 2px solid #8B2635 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.privacy-seal, .badge, .chip, button, input, select, textarea {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.varak-canvas, .svg-canvas-frame {
+  border: 1px solid #D6CFC2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #FAF8F2 !important;
+}
+
+</style>
 </head>
 <body>
   <div class="atelier-shell">
