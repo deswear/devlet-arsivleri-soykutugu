@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-Jd2OQ1G+UZJ/WjFiaPUonSMmBmyappryPNCIkveOxj0='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8W5x2GuHN+BgsuqEwb8CLgZogvmmyw19PZI64xzKUDk='; style-src 'sha256-nV+Wj16fLfoON3v17GeRDuPwGFpH65zatYXf0CsPdCo='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi v2 — Devlet Arşivleri Soykütüğü</title>
   <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset, 1:1 paleografya varak ve satır büyüteci (canvas) ve baskılık aile-köy tarihçesi kitapçığı atölyesi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
@@ -1142,78 +1142,137 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
   background: transparent !important;
 }
 
-/* === Plain-Language 3-Step Onboarding Strip (box-free) === */
-.quickstart-strip {
+/* === 2-Mode Dual Entry Deck (box-free) === */
+.dual-entry-deck {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  margin: 0 0 8px;
-  padding: 20px 0 22px;
+  margin: 0 0 10px;
+  padding: 22px 0 24px;
   border-bottom: 1px solid #D6CFC2;
 }
-.qs-step {
+.entry-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 22px;
-  border-left: 1px solid #D6CFC2;
-  text-decoration: none;
-  color: #3B2F2F;
-  transition: opacity 0.15s ease;
+  gap: 10px;
+  padding-right: 28px;
+  min-width: 0;
 }
-.qs-step:first-child {
-  padding-left: 0;
-  border-left: none;
-}
-.qs-step:last-child {
+.entry-col-right {
   padding-right: 0;
+  padding-left: 28px;
+  border-left: 1px solid #D6CFC2;
 }
-.qs-step:hover {
-  opacity: 0.8;
-}
-.qs-step:hover .qs-title {
-  color: #8B2635;
-}
-.qs-num {
+.entry-kicker {
+  margin: 0;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #8B2635;
 }
-.qs-title {
+.entry-title {
+  margin: 0;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: 16.5px;
+  font-size: 19px;
   font-weight: 700;
-  color: #3B2F2F;
   line-height: 1.25;
+  color: #3B2F2F;
 }
-.qs-desc {
+.entry-desc {
+  margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: #5C4F4A;
+}
+.entry-prompt {
+  margin: 2px 0 0;
+  padding: 10px 0;
+  border-top: 1px solid #D6CFC2;
+  border-bottom: 1px solid #D6CFC2;
+  background: transparent;
+  color: #3B2F2F;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#quick-edevlet-input {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3B2F2F;
+  background: transparent;
+  border: none;
+  border-top: 1px solid #D6CFC2;
+  border-bottom: 1px solid #B8AEA0;
+  border-radius: 0;
+  padding: 8px 0;
+}
+#quick-edevlet-input:focus {
+  border-bottom: 2px solid #8B2635;
+  outline: none;
+}
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+.btn-file-link {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3B2F2F;
+  border-bottom: 1px solid #B8AEA0;
+  padding: 7px 2px;
+  cursor: pointer;
+}
+.btn-file-link:hover {
+  color: #8B2635;
+  border-bottom-color: #8B2635;
+}
+.visually-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.entry-status {
+  margin: 0;
+  min-height: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1B5E4B;
 }
 .section-nav a {
   font-size: 13px;
   font-weight: 600;
 }
-@media (max-width: 820px) {
-  .quickstart-strip {
+@media (max-width: 900px) {
+  .dual-entry-deck {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 22px;
   }
-  .qs-step {
-    padding: 0 0 14px;
+  .entry-col {
+    padding-right: 0;
+  }
+  .entry-col-right {
+    padding-left: 0;
+    padding-top: 18px;
     border-left: none;
-    border-bottom: 1px solid #E5DFD2;
-  }
-  .qs-step:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+    border-top: 1px solid #D6CFC2;
   }
 }
 @media print {
-  .quickstart-strip {
+  .dual-entry-deck {
     display: none !important;
   }
 }
@@ -1239,22 +1298,38 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       </div>
     </header>
 
-    <section class="quickstart-strip" aria-label="3 Adımda Nasıl Kullanılır">
-      <a class="qs-step" href="#sec-calendar">
-        <span class="qs-num">01</span>
-        <strong class="qs-title">Doğum yılını yaz, sayım yaşını öğren</strong>
-        <span class="qs-desc">e-Devlet'te gördüğün en eski atanın doğum yılını gir; 1831–1905 Osmanlı defterlerinde kaç yaşında aranacağını hemen gör.</span>
-      </a>
-      <a class="qs-step" href="#sec-variants-tree">
-        <span class="qs-num">02</span>
-        <strong class="qs-title">Eski yazımları &amp; soy ağacını çıkar</strong>
-        <span class="qs-desc">Köy ve soyadının Osmanlıca okunuş varyantlarını üret, atalarını ekleyip canlı soy ağacını çiz.</span>
-      </a>
-      <a class="qs-step" href="#sec-paleography">
-        <span class="qs-num">03</span>
-        <strong class="qs-title">Belgeyi yakınlaştır &amp; kitapçık yazdır</strong>
-        <span class="qs-desc">İndirdiğin arşiv görüntüsünü büyüteçle incele, mavi filigranı temizle ve yazdırılabilir aile kitapçığı indir.</span>
-      </a>
+    <section class="dual-entry-deck" aria-label="Çalışma Modu Seçimi">
+      <div class="entry-col">
+        <p class="entry-kicker">MOD 1 · TAM OTOMATİK AI TARAMA</p>
+        <h2 class="entry-title">Belge Yükle + Katalog Girişiyle Otomatik Tara</h2>
+        <p class="entry-desc">
+          Statik web sayfası tarayıcı güvenliği (<code>CORS</code> &amp; <code>connect-src 'none'</code>) nedeniyle Devlet Arşivleri'ne kendi başına giremez.
+          Kendi Chrome'unda <code>katalog.devletarsivleri.gov.tr</code> girişini yap, <code>devlet-arsivleri-soykutugu</code> skill'iyle e-Devlet PDF'ini ajana ver — fihrist ve defter taramasını ajan otomatik yürütsün.
+        </p>
+        <pre class="entry-prompt" id="auto-prompt-preview">1) Chrome'da katalog.devletarsivleri.gov.tr girişini yaptım.
+2) e-Devlet Alt-Üst Soy PDF'imi ekliyorum.
+3) devlet-arsivleri-soykutugu skill'iyle 1500'lere kadar kanıtlı soy ağacı çıkar.</pre>
+        <div class="entry-actions">
+          <button type="button" class="btn-primary" id="btn-copy-auto-prompt">Hazır Ajan İstemini Kopyala</button>
+          <span class="entry-status" id="copy-prompt-status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="entry-col entry-col-right">
+        <p class="entry-kicker">MOD 2 · HEMEN TARAYICIDA DENE (KURULUMSUZ)</p>
+        <h2 class="entry-title">e-Devlet Metnini Yapıştır veya Arşiv Görüntüsü Yükle</h2>
+        <p class="entry-desc">
+          Verin cihazından çıkmaz; yapıştırdığın metinden en eski doğum yılı, köy ve soyadı otomatik çıkarılıp aşağıdaki araçlara doldurulur.
+        </p>
+        <textarea id="quick-edevlet-input" rows="3" placeholder="e-Devlet Alt-Üst Soy satırlarını buraya yapıştır (ör. 1842 · Balıkesir / Gökçedağ / Akçapınar · Demircioğlu)..."></textarea>
+        <div class="entry-actions">
+          <button type="button" class="btn-primary" id="btn-quick-autofill">Otomatik Doldur</button>
+          <button type="button" class="btn-secondary" id="btn-quick-sample-edevlet">Örnek Metin Dene</button>
+          <label class="btn-file-link" for="quick-image-input">Arşiv Görüntüsü Yükle (.jpg/.png)</label>
+          <input type="file" id="quick-image-input" class="visually-hidden-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        </div>
+        <p class="entry-status" id="quick-autofill-status" aria-live="polite"></p>
+      </div>
     </section>
 
     <nav class="section-nav" aria-label="Araç Bölümleri">
@@ -4744,7 +4819,133 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
         byId("btn-download-booklet-html").addEventListener("click", downloadStandaloneBookletHtml);
       }
 
+      function parseEdevletQuickText(rawText) {
+        const text = String(rawText || "");
+        const result = { year: null, scale: "miladi", place: "", surname: "" };
+
+        const miladiYears = (text.match(/\b(1[78][0-9]{2}|19[01][0-9]|192[0-5])\b/g) || []).map(Number);
+        if (miladiYears.length > 0) {
+          result.year = Math.min(...miladiYears);
+          result.scale = "miladi";
+        } else {
+          const hicriYears = (text.match(/\b(1[12][0-9]{2}|13[0-3][0-9]|134[0-5])\b/g) || []).map(Number);
+          if (hicriYears.length > 0) {
+            result.year = Math.min(...hicriYears);
+            result.scale = "hicri";
+          }
+        }
+
+        const slashPlace = text.match(/([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\-]{2,})\s*\/\s*([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\-]{2,})\s*\/\s*([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\-]{2,})/);
+        if (slashPlace) {
+          result.place = slashPlace[3].trim();
+        } else {
+          const labeledPlace = text.match(/(?:Doğum\s*Yeri|Köy(?:ü)?|Karye|Mahalle(?:si)?|İlçe(?:si)?)\s*[:\-]\s*([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\s\-]{2,40})/i);
+          if (labeledPlace) {
+            result.place = labeledPlace[1].split(/[\n·,]/)[0].trim();
+          }
+        }
+
+        const labeledSurname = text.match(/(?:Soyadı|Lakap|Sülale)\s*[:\-]\s*([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\-]{2,36})/i);
+        if (labeledSurname) {
+          result.surname = labeledSurname[1].trim();
+        } else {
+          const lakapMatch = text.match(/\b([A-ZÇĞİÖŞÜ][a-zçğıöşüâîû]+(?:oğulları|oğlu|zâde|zade|gil))\b/);
+          if (lakapMatch) {
+            result.surname = lakapMatch[1].trim();
+          }
+        }
+
+        return result;
+      }
+
+      function runQuickEdevletAutofill() {
+        const inputEl = byId("quick-edevlet-input");
+        const statusEl = byId("quick-autofill-status");
+        const rawText = (inputEl && inputEl.value) ? inputEl.value.trim() : "";
+        if (!rawText) {
+          if (statusEl) statusEl.textContent = "Önce e-Devlet metnini yapıştırın veya 'Örnek Metin Dene'ye tıklayın.";
+          return;
+        }
+        const parsed = parseEdevletQuickText(rawText);
+        const applied = [];
+
+        if (parsed.year !== null) {
+          byId("cal-scale").value = parsed.scale;
+          byId("cal-birth-year").value = String(parsed.year);
+          byId("cal-death-year").value = "";
+          renderCalendarExpectations();
+          applied.push((parsed.scale === "hicri" ? "H. " : "") + String(parsed.year));
+        }
+        if (parsed.place) {
+          byId("var-place").value = parsed.place;
+          applied.push("Yer: " + parsed.place);
+        }
+        if (parsed.surname) {
+          byId("var-surname").value = parsed.surname;
+          applied.push("Soyadı/Lakap: " + parsed.surname);
+        }
+        if (parsed.place || parsed.surname) {
+          renderVariantsMatrix();
+        }
+
+        if (statusEl) {
+          statusEl.textContent = applied.length > 0
+            ? "Aşağıdaki araçlar otomatik dolduruldu: " + applied.join(" · ")
+            : "Yıl, köy veya soyadı bulunamadı; 1842 veya 'İl / İlçe / Köy' biçiminde bir satır ekleyin.";
+        }
+      }
+
+      function bindDualEntryDeck() {
+        const copyBtn = byId("btn-copy-auto-prompt");
+        const copyStatus = byId("copy-prompt-status");
+        const promptPre = byId("auto-prompt-preview");
+        if (copyBtn && promptPre) {
+          copyBtn.addEventListener("click", async () => {
+            const txt = promptPre.textContent || "";
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(txt);
+              }
+              if (copyStatus) copyStatus.textContent = "Kopyalandı ✓";
+            } catch (_) {
+              if (copyStatus) copyStatus.textContent = "Metni seçip Ctrl+C ile kopyalayabilirsiniz.";
+            }
+          });
+        }
+
+        const fillBtn = byId("btn-quick-autofill");
+        if (fillBtn) {
+          fillBtn.addEventListener("click", runQuickEdevletAutofill);
+        }
+
+        const sampleBtn = byId("btn-quick-sample-edevlet");
+        if (sampleBtn) {
+          sampleBtn.addEventListener("click", () => {
+            const inputEl = byId("quick-edevlet-input");
+            if (inputEl) {
+              inputEl.value = "Büyük Dede: Halil Demircioğlu · Doğum: 14.05.1838 · Yer: Balıkesir / Gökçedağ / Akçapınar · Baba Adı: Mustafa (Kurgusal Örnek)";
+            }
+            runQuickEdevletAutofill();
+          });
+        }
+
+        const quickImgInput = byId("quick-image-input");
+        if (quickImgInput) {
+          quickImgInput.addEventListener("change", (ev) => {
+            const files = ev.target && ev.target.files ? ev.target.files : null;
+            if (files && files[0]) {
+              handlePaleoFileUpload(files[0]);
+              const paleoSec = byId("sec-paleography");
+              if (paleoSec && paleoSec.scrollIntoView) {
+                paleoSec.scrollIntoView({ behavior: "smooth" });
+              }
+            }
+          });
+        }
+      }
+
       bindEvents();
+      bindDualEntryDeck();
       loadDemoAll();
     })();
   </script>
