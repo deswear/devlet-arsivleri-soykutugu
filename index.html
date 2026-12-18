@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8W5x2GuHN+BgsuqEwb8CLgZogvmmyw19PZI64xzKUDk='; style-src 'sha256-nV+Wj16fLfoON3v17GeRDuPwGFpH65zatYXf0CsPdCo='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ChdBVCFzWiUSQUrAbOBQb889pxGQp8hc7WeqahqBpPc='; style-src 'sha256-Pti/ZYf1F0LQ6qCwu4GdX2jVFR8nAgjyoGzAH19Xfn8='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi v2 — Devlet Arşivleri Soykütüğü</title>
   <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset, 1:1 paleografya varak ve satır büyüteci (canvas) ve baskılık aile-köy tarihçesi kitapçığı atölyesi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
@@ -1276,6 +1276,72 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
     display: none !important;
   }
 }
+
+/* === 6-Tab Workspace, PDF Dropzone & 390px Zero-Overflow === */
+html, body { max-width: 100%; overflow-x: clip; }
+*, *::before, *::after { box-sizing: border-box; }
+.atelier-shell, main, header, section, .dual-entry-deck, .entry-col, .workbench-section, .sub-panel, .field-grid, .field, .split-grid, .booklet-section, .booklet-card, .paleo-grid, .table-wrap {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+svg, canvas, img { max-width: 100% !important; height: auto !important; }
+#booklet-lineage-svg, #lineage-svg { width: 100% !important; max-width: 100% !important; height: auto !important; display: block !important; }
+input, select, textarea { max-width: 100% !important; }
+pre { max-width: 100% !important; overflow-x: auto !important; white-space: pre-wrap; word-break: break-word; }
+
+.atelier-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 0 0;
+  margin: 0 0 24px;
+  border-bottom: 1px solid #D6CFC2;
+}
+.atelier-tab {
+  flex: 0 0 auto;
+  appearance: none;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  color: #5C4F4A !important;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px 11px !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.atelier-tab:hover { color: #8B2635 !important; }
+.atelier-tab.is-active {
+  color: #8B2635 !important;
+  border-bottom: 2px solid #8B2635 !important;
+}
+.workbench-section.is-tab-hidden { display: none !important; }
+.entry-col-right.is-drop-hover {
+  outline: 2px dashed #8B2635;
+  outline-offset: 6px;
+}
+
+@media (max-width: 680px) {
+  body { padding-left: 12px !important; padding-right: 12px !important; }
+  .atelier-shell { padding-left: 0 !important; padding-right: 0 !important; }
+  .atelier-header { flex-direction: column !important; align-items: flex-start !important; gap: 14px !important; }
+  .action-row, .entry-actions { flex-wrap: wrap !important; gap: 8px !important; }
+  .dual-entry-deck, .field-grid, .split-grid, .paleo-grid, .grid-2, .variants-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  table { display: block !important; width: 100% !important; max-width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  h1, h2, h3, p, td, th, label { overflow-wrap: anywhere; }
+}
+@media print {
+  .atelier-tabs, #btn-lang-toggle { display: none !important; }
+  .workbench-section.is-tab-hidden { display: none !important; }
+  #sec-booklet { display: block !important; }
+}
 </style>
 </head>
 <body>
@@ -1294,6 +1360,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
         <div class="action-row">
           <button type="button" class="btn-primary" id="btn-load-demo">Örnek Aile Yükle (Demo)</button>
           <button type="button" class="btn-secondary" id="btn-reset-all">Temizle</button>
+          <button type="button" class="btn-secondary" id="btn-lang-toggle" aria-label="Switch language">TR | EN</button>
         </div>
       </div>
     </header>
@@ -1325,20 +1392,22 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
         <div class="entry-actions">
           <button type="button" class="btn-primary" id="btn-quick-autofill">Otomatik Doldur</button>
           <button type="button" class="btn-secondary" id="btn-quick-sample-edevlet">Örnek Metin Dene</button>
-          <label class="btn-file-link" for="quick-image-input">Arşiv Görüntüsü Yükle (.jpg/.png)</label>
+          <label class="btn-file-link" for="edevlet-file-input" id="lbl-edevlet-file">e-Devlet PDF / TXT Yükle</label>
+          <input type="file" id="edevlet-file-input" class="visually-hidden-input" accept=".pdf,.txt,text/plain,application/pdf">
+          <label class="btn-file-link" for="quick-image-input" id="lbl-quick-image">Arşiv Görüntüsü Yükle (.jpg/.png)</label>
           <input type="file" id="quick-image-input" class="visually-hidden-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
         </div>
         <p class="entry-status" id="quick-autofill-status" aria-live="polite"></p>
       </div>
     </section>
 
-    <nav class="section-nav" aria-label="Araç Bölümleri">
-      <a href="#sec-calendar">1. Doğum Yılı &amp; Sayım Yaşı</a>
-      <a href="#sec-math-mi">2. Kuşak &amp; Sayfa (Poz) Hesabı</a>
-      <a href="#sec-variants-tree">3. İsim Varyantları &amp; Soy Ağacı</a>
-      <a href="#sec-export">4. Notları Dışa Aktar</a>
-      <a href="#sec-paleography">5. Belge Büyüteci</a>
-      <a href="#sec-booklet">6. Aile Kitapçığı</a>
+    <nav class="atelier-tabs" role="tablist" aria-label="Workspace Tabs">
+      <button type="button" class="atelier-tab is-active" role="tab" aria-selected="true" data-tab-target="sec-calendar" id="tab-calendar">Doğum Yılı &amp; Yaş</button>
+      <button type="button" class="atelier-tab" role="tab" aria-selected="false" data-tab-target="sec-paleography" id="tab-paleography">Belge Büyüteci</button>
+      <button type="button" class="atelier-tab" role="tab" aria-selected="false" data-tab-target="sec-variants-tree" id="tab-variants-tree">İsim &amp; Soy Ağacı</button>
+      <button type="button" class="atelier-tab" role="tab" aria-selected="false" data-tab-target="sec-math-mi" id="tab-math-mi">Defter Poz &amp; Kuşak</button>
+      <button type="button" class="atelier-tab" role="tab" aria-selected="false" data-tab-target="sec-booklet" id="tab-booklet">Aile Kitapçığı</button>
+      <button type="button" class="atelier-tab" role="tab" aria-selected="false" data-tab-target="sec-export" id="tab-export">Dışa Aktar</button>
     </nav>
 
     <main>
@@ -1438,7 +1507,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       </section>
 
       <!-- BÖLÜM B: KUŞAK MATEMATİĞİ & POZ (Mi) OFSET HESAPLAYICI -->
-      <section class="workbench-section" id="sec-math-mi" aria-labelledby="heading-math-mi">
+      <section class="workbench-section is-tab-hidden" id="sec-math-mi" aria-labelledby="heading-math-mi">
         <div class="section-head">
           <h2 id="heading-math-mi">2. Kuşak Kontrolü &amp; Defter Sayfa (Poz) Hesabı</h2>
           <span class="section-code">Baba–oğul yaş farkı &amp; doğru sayfa</span>
@@ -1538,7 +1607,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       </section>
 
       <!-- BÖLÜM C: FONETİK VARYANT MATRİSİ & İNTERAKTİF KANITLI SOY AĞACI (SVG) -->
-      <section class="workbench-section" id="sec-variants-tree" aria-labelledby="heading-variants-tree">
+      <section class="workbench-section is-tab-hidden" id="sec-variants-tree" aria-labelledby="heading-variants-tree">
         <div class="section-head">
           <h2 id="heading-variants-tree">3. Eski İsim Yazımları &amp; Canlı Soy Ağacı</h2>
           <span class="section-code">Katalog arama varyantları &amp; canlı çizim</span>
@@ -1694,7 +1763,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       </section>
 
       <!-- BÖLÜM D: DALGA RAPORU, MERMAID VE JSON DIŞA AKTARIM -->
-      <section class="workbench-section" id="sec-export" aria-labelledby="heading-export">
+      <section class="workbench-section is-tab-hidden" id="sec-export" aria-labelledby="heading-export">
         <div class="section-head">
           <h2 id="heading-export">4. Araştırma Notlarını Dışa Aktar</h2>
           <span class="section-code">Markdown · Mermaid · JSON</span>
@@ -1718,7 +1787,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       </section>
 
       <!-- BÖLÜM E: TARAYICI İÇİ 1:1 PALEOGRAFYA VARAK & SATIR BÜYÜTECİ (<canvas>) -->
-      <section class="workbench-section" id="sec-paleography" aria-labelledby="heading-paleography">
+      <section class="workbench-section is-tab-hidden" id="sec-paleography" aria-labelledby="heading-paleography">
         <div class="section-head">
           <h2 id="heading-paleography">5. Arşiv Belgesi Büyüteci &amp; Filigran Temizleyici</h2>
           <span class="section-code">Devlet Arşivleri görüntüsü yükle, yakınlaştır, oku</span>
@@ -1815,7 +1884,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       </section>
 
       <!-- BÖLÜM F: BASKIYA HAZIR AİLE & KÖY TARİHÇESİ KİTAPÇIĞI (ORTSGESCHICHTE & @media print) -->
-      <section class="workbench-section" id="sec-booklet" aria-labelledby="heading-booklet">
+      <section class="workbench-section is-tab-hidden" id="sec-booklet" aria-labelledby="heading-booklet">
         <div class="section-head">
           <h2 id="heading-booklet">6. Yazdırılabilir Aile &amp; Köy Kitapçığı</h2>
           <span class="section-code">Yazdır (PDF) veya tek dosya HTML indir</span>
@@ -4944,8 +5013,341 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
         }
       }
 
+      /* === 6-Tab Workspace Controller === */
+      const TAB_IDS = ["sec-calendar", "sec-paleography", "sec-variants-tree", "sec-math-mi", "sec-booklet", "sec-export"];
+      function activateAtelierTab(targetId, scrollToTab) {
+        if (!TAB_IDS.includes(targetId)) targetId = "sec-calendar";
+        for (const sid of TAB_IDS) {
+          const sec = byId(sid);
+          if (sec) sec.classList.toggle("is-tab-hidden", sid !== targetId);
+        }
+        const buttons = document.querySelectorAll(".atelier-tab");
+        for (const btn of buttons) {
+          const isActive = btn.getAttribute("data-tab-target") === targetId;
+          btn.classList.toggle("is-active", isActive);
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        }
+        if (scrollToTab) {
+          const nav = document.querySelector(".atelier-tabs");
+          if (nav && nav.scrollIntoView) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      /* === Bilingual EN/TR Controller === */
+      function resolveInitialLang() {
+        try {
+          const q = new URLSearchParams(window.location.search).get("lang");
+          if (q && (q.toLowerCase() === "en" || q.toLowerCase() === "tr")) return q.toLowerCase();
+          if (typeof navigator !== "undefined" && navigator.language && !navigator.language.toLowerCase().startsWith("tr")) {
+            return "en";
+          }
+        } catch (_) {}
+        return "tr";
+      }
+
+      let currentAtelierLang = resolveInitialLang();
+      const ARSIV_I18N = {
+        tr: {
+          pageTitle: "Osmanlı Arşivi Soy Ağacı Rehberi",
+          eyebrow: "Ücretsiz · Tarayıcıda Çalışır · Veri Cihazından Çıkmaz",
+          h1: "Osmanlı Arşivi Soy Ağacı Rehberi",
+          privacy: "%100 İstemci Taraflı · Veri Tarayıcıdan Çıkmaz",
+          demoBtn: "Örnek Aile Yükle (Demo)",
+          resetBtn: "Temizle",
+          langBtn: "TR | EN",
+          m1Kicker: "MOD 1 · TAM OTOMATİK AI TARAMA",
+          m1Title: "Belge Yükle + Katalog Girişiyle Otomatik Tara",
+          m1Btn: "Hazır Ajan İstemini Kopyala",
+          m2Kicker: "MOD 2 · HEMEN TARAYICIDA DENE (KURULUMSUZ)",
+          m2Title: "e-Devlet Metnini Yapıştır veya PDF / Görüntü Yükle",
+          m2Placeholder: "e-Devlet Alt-Üst Soy satırlarını buraya yapıştır (ör. 1842 · Balıkesir / Gökçedağ / Akçapınar · Demircioğlu)...",
+          m2Autofill: "Otomatik Doldur",
+          m2Sample: "Örnek Metin Dene",
+          m2PdfLbl: "e-Devlet PDF / TXT Yükle",
+          m2ImgLbl: "Arşiv Görüntüsü Yükle (.jpg/.png)",
+          tabCal: "Doğum Yılı & Yaş",
+          tabPal: "Belge Büyüteci",
+          tabTree: "İsim & Soy Ağacı",
+          tabMath: "Defter Poz & Kuşak",
+          tabBook: "Aile Kitapçığı",
+          tabExp: "Dışa Aktar",
+          hCal: "1. Doğum Yılı & Sayım Yaşı",
+          hMath: "2. Kuşak Kontrolü & Defter Sayfa (Poz) Hesabı",
+          hTree: "3. Eski İsim Yazımları & Canlı Soy Ağacı",
+          hExp: "4. Araştırma Notlarını Dışa Aktar",
+          hPal: "5. Arşiv Belgesi Büyüteci & Filigran Temizleyici",
+          hBook: "6. Yazdırılabilir Aile & Köy Kitapçığı",
+          pdfOk: "Dosya okundu ve araçlar otomatik dolduruldu: ",
+          pdfNoText: "Bu PDF taranmış görsel içeriyor veya şifreli olabilir; metni kopyalayıp aşağıdaki kutuya yapıştırın.",
+        },
+        en: {
+          pageTitle: "Ottoman Archives Genealogy Atelier",
+          eyebrow: "Free · Runs in Browser · Zero Server Uploads",
+          h1: "Ottoman Archives Genealogy Atelier",
+          privacy: "100% Client-Side · Data Never Leaves Browser",
+          demoBtn: "Load Sample Family (Demo)",
+          resetBtn: "Reset",
+          langBtn: "EN | TR",
+          m1Kicker: "MODE 1 · FULL AI CATALOG SCAN",
+          m1Title: "Upload Document + Auto-Scan Logged-In Archive",
+          m1Btn: "Copy Agent Prompt",
+          m2Kicker: "MODE 2 · TRY INSTANTLY IN BROWSER (NO SETUP)",
+          m2Title: "Drop e-Devlet PDF/TXT, Paste Text, or Upload Folio",
+          m2Placeholder: "Paste e-Devlet lineage lines here (e.g. 1838 · Balıkesir / Gökçedağ / Akçapınar · Demircioğlu)...",
+          m2Autofill: "Auto-Fill Tools",
+          m2Sample: "Try Sample Record",
+          m2PdfLbl: "Upload PDF / TXT",
+          m2ImgLbl: "Upload Archival Folio (.jpg/.png)",
+          tabCal: "Birth Year & Census Age",
+          tabPal: "Document Magnifier",
+          tabTree: "Name Variants & Tree",
+          tabMath: "Folio & Generation",
+          tabBook: "Printable Booklet",
+          tabExp: "Export Notes",
+          hCal: "1. Birth Year & 1831–1905 Census Age",
+          hMath: "2. Generation Gap & Register Page (Poz) Math",
+          hTree: "3. Historical Name Variants & Live SVG Tree",
+          hExp: "4. Export Research Notes",
+          hPal: "5. Archival Folio Magnifier & Watermark Filter",
+          hBook: "6. Printable Family & Village Booklet",
+          pdfOk: "File parsed and tools auto-filled: ",
+          pdfNoText: "No readable text layer found in this PDF (it may be scanned/encrypted). Paste copied text into the box below.",
+        },
+      };
+
+      function setText(selectorOrId, value, isSelector) {
+        const el = isSelector ? document.querySelector(selectorOrId) : byId(selectorOrId);
+        if (el) el.textContent = value;
+      }
+
+      function applyAtelierLang(lang) {
+        currentAtelierLang = lang === "en" ? "en" : "tr";
+        const d = ARSIV_I18N[currentAtelierLang];
+        document.documentElement.setAttribute("lang", currentAtelierLang);
+        document.title = d.pageTitle;
+        setText(".eyebrow-line", d.eyebrow, true);
+        setText(".atelier-header h1", d.h1, true);
+        setText("privacy-indicator", d.privacy);
+        setText("btn-load-demo", d.demoBtn);
+        setText("btn-reset-all", d.resetBtn);
+        setText("btn-lang-toggle", d.langBtn);
+        const kickers = document.querySelectorAll(".entry-kicker");
+        const titles = document.querySelectorAll(".entry-title");
+        if (kickers[0]) kickers[0].textContent = d.m1Kicker;
+        if (kickers[1]) kickers[1].textContent = d.m2Kicker;
+        if (titles[0]) titles[0].textContent = d.m1Title;
+        if (titles[1]) titles[1].textContent = d.m2Title;
+        setText("btn-copy-auto-prompt", d.m1Btn);
+        const qa = byId("quick-edevlet-input");
+        if (qa) qa.setAttribute("placeholder", d.m2Placeholder);
+        setText("btn-quick-autofill", d.m2Autofill);
+        setText("btn-quick-sample-edevlet", d.m2Sample);
+        setText("lbl-edevlet-file", d.m2PdfLbl);
+        setText("lbl-quick-image", d.m2ImgLbl);
+        setText("tab-calendar", d.tabCal);
+        setText("tab-paleography", d.tabPal);
+        setText("tab-variants-tree", d.tabTree);
+        setText("tab-math-mi", d.tabMath);
+        setText("tab-booklet", d.tabBook);
+        setText("tab-export", d.tabExp);
+        setText("heading-calendar", d.hCal);
+        setText("heading-math-mi", d.hMath);
+        setText("heading-variants-tree", d.hTree);
+        setText("heading-export", d.hExp);
+        setText("heading-paleography", d.hPal);
+        setText("heading-booklet", d.hBook);
+      }
+
+      /* === Zero-Dependency Client-Side PDF/TXT Text Extractor === */
+      function decodePdfLiteralString(raw) {
+        let out = "";
+        for (let i = 0; i < raw.length; i++) {
+          const ch = raw[i];
+          if (ch === "\\" && i + 1 < raw.length) {
+            const nxt = raw[++i];
+            if (nxt === "n") out += "\n";
+            else if (nxt === "r") out += " ";
+            else if (nxt === "t") out += " ";
+            else if (/[0-7]/.test(nxt)) {
+              let oct = nxt;
+              while (oct.length < 3 && i + 1 < raw.length && /[0-7]/.test(raw[i + 1])) oct += raw[++i];
+              out += String.fromCharCode(parseInt(oct, 8));
+            } else {
+              out += nxt;
+            }
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
+      function decodePdfHexString(hex) {
+        const clean = hex.replace(/\s+/g, "");
+        if (clean.length < 4) return "";
+        if (clean.toUpperCase().startsWith("FEFF")) {
+          let s = "";
+          for (let i = 4; i + 3 < clean.length; i += 4) {
+            s += String.fromCharCode(parseInt(clean.slice(i, i + 4), 16));
+          }
+          return s;
+        }
+        let s = "";
+        for (let i = 0; i + 1 < clean.length; i += 2) {
+          const code = parseInt(clean.slice(i, i + 2), 16);
+          if (code >= 32 && code < 127) s += String.fromCharCode(code);
+        }
+        return s;
+      }
+
+      function extractOperatorsFromPdfChunk(chunkText) {
+        const pieces = [];
+        const re = /\(([^\\()]*(?:\\.[^\\()]*)*)\)\s*Tj|<([0-9A-Fa-f\s]+)>\s*Tj|\[([\s\S]{1,4000}?)\]\s*TJ/g;
+        let m;
+        while ((m = re.exec(chunkText)) !== null) {
+          if (m[1] !== undefined) {
+            pieces.push(decodePdfLiteralString(m[1]));
+          } else if (m[2] !== undefined) {
+            pieces.push(decodePdfHexString(m[2]));
+          } else if (m[3] !== undefined) {
+            const inner = m[3];
+            const ire = /\(([^\\()]*(?:\\.[^\\()]*)*)\)|<([0-9A-Fa-f\s]+)>/g;
+            let im;
+            while ((im = ire.exec(inner)) !== null) {
+              pieces.push(im[1] !== undefined ? decodePdfLiteralString(im[1]) : decodePdfHexString(im[2]));
+            }
+          }
+        }
+        return pieces.join(" ");
+      }
+
+      async function tryInflateBytes(bytes, fmt) {
+        if (typeof DecompressionStream === "undefined") return null;
+        try {
+          const ds = new DecompressionStream(fmt);
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          return new Uint8Array(buf);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function extractTextFromPdfFile(file) {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const latin1 = new TextDecoder("latin1").decode(bytes);
+        const collected = [];
+        collected.push(extractOperatorsFromPdfChunk(latin1));
+
+        let pos = 0;
+        let streamCount = 0;
+        while (streamCount < 40) {
+          const sIdx = latin1.indexOf("stream", pos);
+          if (sIdx === -1) break;
+          let dataStart = sIdx + 6;
+          if (latin1[dataStart] === "\r" && latin1[dataStart + 1] === "\n") dataStart += 2;
+          else if (latin1[dataStart] === "\n" || latin1[dataStart] === "\r") dataStart += 1;
+          const eIdx = latin1.indexOf("endstream", dataStart);
+          if (eIdx === -1) break;
+          pos = eIdx + 9;
+          streamCount++;
+          const slice = bytes.subarray(dataStart, eIdx);
+          if (slice.length < 4 || slice.length > 2_000_000) continue;
+          const inflated = (await tryInflateBytes(slice, "deflate")) || (await tryInflateBytes(slice, "deflate-raw"));
+          if (inflated) {
+            const txt = new TextDecoder("latin1").decode(inflated);
+            const extracted = extractOperatorsFromPdfChunk(txt);
+            if (extracted.trim().length > 4) collected.push(extracted);
+          }
+        }
+        return collected.join(" ").replace(/\s+/g, " ").trim();
+      }
+
+      async function handleEdevletFile(file) {
+        if (!file) return;
+        const statusEl = byId("quick-autofill-status");
+        const inputEl = byId("quick-edevlet-input");
+        const d = ARSIV_I18N[currentAtelierLang];
+        const lower = (file.name || "").toLowerCase();
+        let text = "";
+        if (lower.endsWith(".txt") || (file.type || "").startsWith("text/")) {
+          text = (await file.text()).trim();
+        } else if (lower.endsWith(".pdf") || file.type === "application/pdf") {
+          text = await extractTextFromPdfFile(file);
+        }
+        if (!text || text.length < 8) {
+          if (statusEl) statusEl.textContent = d.pdfNoText;
+          return;
+        }
+        if (inputEl) inputEl.value = text.slice(0, 6000);
+        runQuickEdevletAutofill();
+        activateAtelierTab("sec-calendar", false);
+        if (statusEl) statusEl.textContent = d.pdfOk + file.name;
+      }
+
+      function bindTabsAndUpgrades() {
+        const tabBtns = document.querySelectorAll(".atelier-tab");
+        for (const btn of tabBtns) {
+          btn.addEventListener("click", () => {
+            activateAtelierTab(btn.getAttribute("data-tab-target"), false);
+          });
+        }
+        const langBtn = byId("btn-lang-toggle");
+        if (langBtn) {
+          langBtn.addEventListener("click", () => {
+            applyAtelierLang(currentAtelierLang === "en" ? "tr" : "en");
+          });
+        }
+        const sampleVarakBtn = byId("btn-load-sample-varak");
+        if (sampleVarakBtn) {
+          sampleVarakBtn.addEventListener("click", () => activateAtelierTab("sec-paleography", true));
+        }
+        const quickImg = byId("quick-image-input");
+        if (quickImg) {
+          quickImg.addEventListener("change", (ev) => {
+            if (ev.target && ev.target.files && ev.target.files[0]) activateAtelierTab("sec-paleography", true);
+          });
+        }
+        const sampleEdev = byId("btn-quick-sample-edevlet");
+        if (sampleEdev) {
+          sampleEdev.addEventListener("click", () => activateAtelierTab("sec-calendar", false));
+        }
+        const fileIn = byId("edevlet-file-input");
+        if (fileIn) {
+          fileIn.addEventListener("change", (ev) => {
+            if (ev.target && ev.target.files && ev.target.files[0]) handleEdevletFile(ev.target.files[0]);
+          });
+        }
+        const dropCol = document.querySelector(".entry-col-right");
+        if (dropCol) {
+          dropCol.addEventListener("dragover", (ev) => {
+            ev.preventDefault();
+            dropCol.classList.add("is-drop-hover");
+          });
+          dropCol.addEventListener("dragleave", () => dropCol.classList.remove("is-drop-hover"));
+          dropCol.addEventListener("drop", (ev) => {
+            ev.preventDefault();
+            dropCol.classList.remove("is-drop-hover");
+            const f = ev.dataTransfer && ev.dataTransfer.files ? ev.dataTransfer.files[0] : null;
+            if (!f) return;
+            if ((f.type || "").startsWith("image/") || /\.(jpg|jpeg|png|webp)$/i.test(f.name || "")) {
+              handlePaleoFileUpload(f);
+              activateAtelierTab("sec-paleography", true);
+            } else {
+              handleEdevletFile(f);
+            }
+          });
+        }
+      }
+
       bindEvents();
       bindDualEntryDeck();
+      bindTabsAndUpgrades();
+      applyAtelierLang(currentAtelierLang);
+      activateAtelierTab("sec-calendar", false);
       loadDemoAll();
     })();
   </script>

@@ -1465,6 +1465,7 @@ class TestIndexHtmlSecereAtolyesiSecurityAndE2E(unittest.TestCase):
                 self.assertEqual(page.locator("#stat-birth-miladi").inner_text(), "1805")
 
                 # 3) Generation math & Mi offset calculator
+                page.click("#tab-math-mi")
                 page.fill("#mi-sample-varak", "8")
                 page.fill("#mi-sample-mi", "13")
                 page.fill("#mi-target-start", "30")
@@ -1473,6 +1474,7 @@ class TestIndexHtmlSecereAtolyesiSecurityAndE2E(unittest.TestCase):
                 self.assertIn("34 – 40", page.locator("#mi-result-output").inner_text())
 
                 # 4) Variant matrix & adding new verified ancestor node
+                page.click("#tab-variants-tree")
                 page.fill("#var-place", "Karacapınar")
                 page.fill("#var-surname", "Demircioğulları")
                 page.click("#btn-calc-variants")
@@ -1486,6 +1488,7 @@ class TestIndexHtmlSecereAtolyesiSecurityAndE2E(unittest.TestCase):
                 self.assertIn("Süleyman", page.locator("#lineage-svg").text_content() or "")
 
                 # 5) Exports compatible with verify_citations
+                page.click("#tab-export")
                 page.click("#btn-tab-markdown")
                 md_report = page.input_value("#export-textarea")
                 self.assertTrue(verify_citations(md_report, input_format="markdown")["compliant"])
@@ -1547,6 +1550,7 @@ class TestIndexHtmlV2PaleographyAndBookletE2E(unittest.TestCase):
                 page.goto(self.index_path.as_uri(), wait_until="load")
 
                 # 1) Sample synthetic NFS.d varak loaded in Full Spread (1200x800)
+                page.click("#tab-paleography")
                 page.click("#btn-load-sample-varak")
                 meta_full = page.locator("#paleo-meta-strip").inner_text()
                 self.assertIn("Kaynak: 1200x800 px", meta_full)
@@ -1734,6 +1738,7 @@ class TestIndexHtmlV2PaleographyAndBookletE2E(unittest.TestCase):
                 page.goto(self.index_path.as_uri(), wait_until="load")
 
                 # 1) Default demo booklet preview structure
+                page.click("#tab-booklet")
                 preview_text = page.locator("#bookletPreview").inner_text()
                 self.assertIn("Demircioğulları Ailesi ve Akçapınar Karyesi Tarihçesi", preview_text)
                 self.assertIn("Hüdâvendigâr Vilâyeti", preview_text)
@@ -1750,11 +1755,13 @@ class TestIndexHtmlV2PaleographyAndBookletE2E(unittest.TestCase):
                 # 2) Inject adversarial XSS / HTML / attribute payloads into booklet & genealogy node
                 page.fill("#booklet-title", 'Kitapçık <script>window.__xss=1</script><img src=x onerror="window.__xss=2">')
                 page.fill("#booklet-vilayet", 'Hüdâvendigâr" onload="window.__xss=3')
+                page.click("#tab-variants-tree")
                 page.fill("#node-name", "Hüseyin <svg onload=window.__xss=4>")
                 page.select_option("#node-parent-select", "N6")
                 page.fill("#node-birth", "1880")
                 page.fill("#node-source", "BOA, NFS.d. 9912, vr. 5a ' onclick='window.__xss=5")
                 page.click("#btn-add-node")
+                page.click("#tab-booklet")
                 page.click("#btn-build-booklet")
 
                 self.assertIsNone(page.evaluate("() => window.__xss"))
