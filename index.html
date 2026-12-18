@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-raFAEYbPNLiofoszaNMYsSYfNbpXapGb4LqgVsexq4A='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T+LFF8NGpfhL9ICso3VI8+HkHHZX2QRG86cex8DNWHE='; style-src 'sha256-Jd2OQ1G+UZJ/WjFiaPUonSMmBmyappryPNCIkveOxj0='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi v2 — Devlet Arşivleri Soykütüğü</title>
   <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset, 1:1 paleografya varak ve satır büyüteci (canvas) ve baskılık aile-köy tarihçesi kitapçığı atölyesi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
@@ -1141,50 +1141,143 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
   box-shadow: none !important;
   background: transparent !important;
 }
+
+/* === Plain-Language 3-Step Onboarding Strip (box-free) === */
+.quickstart-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 8px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid #D6CFC2;
+}
+.qs-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 22px;
+  border-left: 1px solid #D6CFC2;
+  text-decoration: none;
+  color: #3B2F2F;
+  transition: opacity 0.15s ease;
+}
+.qs-step:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+.qs-step:last-child {
+  padding-right: 0;
+}
+.qs-step:hover {
+  opacity: 0.8;
+}
+.qs-step:hover .qs-title {
+  color: #8B2635;
+}
+.qs-num {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8B2635;
+}
+.qs-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #3B2F2F;
+  line-height: 1.25;
+}
+.qs-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5C4F4A;
+}
+.section-nav a {
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 820px) {
+  .quickstart-strip {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .qs-step {
+    padding: 0 0 14px;
+    border-left: none;
+    border-bottom: 1px solid #E5DFD2;
+  }
+  .qs-step:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+@media print {
+  .quickstart-strip {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body>
   <div class="atelier-shell">
     <header class="atelier-header">
       <div class="header-copy">
-        <p class="eyebrow-line">Osmanlı Arşivi Paleografi &amp; Kuşak Doğrulama Tezgâhı · v2</p>
-        <h1>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi</h1>
+        <p class="eyebrow-line">Ücretsiz · Tarayıcıda Çalışır · Veri Cihazından Çıkmaz</p>
+        <h1>Osmanlı Arşivi Soy Ağacı Rehberi</h1>
         <p class="header-lead">
-          e-Devlet <em>Kütük Duvarı</em> (1881–1905) öncesine inerken Hicrî/Rûmî yaş beklentilerini, kuşak tutarlılığını,
-          bütçe koruyan <code>Varak ↔ Poz (Mi)</code> aralığını, tarayıcı içi <strong>1:1 Paleografya Varak &amp; Satır Büyütecini</strong>
-          ve baskıya hazır <strong>Aile &amp; Köy Tarihçesi Kitapçığınızı</strong> tek ekranda doğrulayın.
+          e-Devlet soy ağacın genelde 1880'lerde durur. Bu araçla en eski atanın <strong>1831–1905 Osmanlı sayımlarında kaç yaşında görüneceğini</strong> hesapla,
+          eski isim yazımlarını çıkar, indirdiğin arşiv belgesini yakınlaştırıp oku ve <strong>yazdırılabilir aile kitapçığı</strong> hazırla.
         </p>
       </div>
       <div class="header-actions">
         <span class="privacy-seal" id="privacy-indicator">%100 İstemci Taraflı · Veri Tarayıcıdan Çıkmaz</span>
         <div class="action-row">
-          <button type="button" class="btn-primary" id="btn-load-demo">Kurgusal Demo Verisini Yükle</button>
-          <button type="button" class="btn-secondary" id="btn-reset-all">Atölyeyi Sıfırla</button>
+          <button type="button" class="btn-primary" id="btn-load-demo">Örnek Aile Yükle (Demo)</button>
+          <button type="button" class="btn-secondary" id="btn-reset-all">Temizle</button>
         </div>
       </div>
     </header>
 
-    <nav class="section-nav" aria-label="Atölye Bölümleri">
-      <a href="#sec-calendar">A. Takvim &amp; Sayım Yaş Beklentisi</a>
-      <a href="#sec-math-mi">B. Kuşak Matematiği &amp; Poz (Mi) Ofset</a>
-      <a href="#sec-variants-tree">C. Fonetik Varyant &amp; Kanıtlı Soy Ağacı (SVG)</a>
-      <a href="#sec-export">D. Dalga Raporu &amp; Mermaid / JSON Çıktısı</a>
-      <a href="#sec-paleography">E. 1:1 Paleografya Varak &amp; Satır Büyüteci</a>
-      <a href="#sec-booklet">F. Aile &amp; Köy Tarihçesi Kitapçığı</a>
+    <section class="quickstart-strip" aria-label="3 Adımda Nasıl Kullanılır">
+      <a class="qs-step" href="#sec-calendar">
+        <span class="qs-num">01</span>
+        <strong class="qs-title">Doğum yılını yaz, sayım yaşını öğren</strong>
+        <span class="qs-desc">e-Devlet'te gördüğün en eski atanın doğum yılını gir; 1831–1905 Osmanlı defterlerinde kaç yaşında aranacağını hemen gör.</span>
+      </a>
+      <a class="qs-step" href="#sec-variants-tree">
+        <span class="qs-num">02</span>
+        <strong class="qs-title">Eski yazımları &amp; soy ağacını çıkar</strong>
+        <span class="qs-desc">Köy ve soyadının Osmanlıca okunuş varyantlarını üret, atalarını ekleyip canlı soy ağacını çiz.</span>
+      </a>
+      <a class="qs-step" href="#sec-paleography">
+        <span class="qs-num">03</span>
+        <strong class="qs-title">Belgeyi yakınlaştır &amp; kitapçık yazdır</strong>
+        <span class="qs-desc">İndirdiğin arşiv görüntüsünü büyüteçle incele, mavi filigranı temizle ve yazdırılabilir aile kitapçığı indir.</span>
+      </a>
+    </section>
+
+    <nav class="section-nav" aria-label="Araç Bölümleri">
+      <a href="#sec-calendar">1. Doğum Yılı &amp; Sayım Yaşı</a>
+      <a href="#sec-math-mi">2. Kuşak &amp; Sayfa (Poz) Hesabı</a>
+      <a href="#sec-variants-tree">3. İsim Varyantları &amp; Soy Ağacı</a>
+      <a href="#sec-export">4. Notları Dışa Aktar</a>
+      <a href="#sec-paleography">5. Belge Büyüteci</a>
+      <a href="#sec-booklet">6. Aile Kitapçığı</a>
     </nav>
 
     <main>
       <!-- BÖLÜM A: TAKVİM & SAYIM YAŞ BEKLENTİSİ MOTORU -->
       <section class="workbench-section" id="sec-calendar" aria-labelledby="heading-calendar">
         <div class="section-head">
-          <h2 id="heading-calendar">A. Çift Yönlü Hicrî / Rûmî ↔ Milâdî Takvim &amp; Sayım Yaş Beklentisi Motoru</h2>
-          <span class="section-code">1831 İlk Nüfus · A.{RSK.d · NFS.d · ML.VRD.TMT.d · Esas Kütük</span>
+          <h2 id="heading-calendar">1. Doğum Yılı &amp; Sayım Yaşı</h2>
+          <span class="section-code">Hicrî / Rûmî / Milâdî çevirici</span>
         </div>
 
         <div class="two-col">
           <div class="sub-panel" role="region" aria-label="Takvim Girdileri">
-            <h3>Atanın Doğum &amp; Kütük Duvarı Bilgisi</h3>
-            <p class="panel-hint">En eski bilinen atanın doğum yılını girin; 5 temel defter serisinde kaç yaşında (<code>sinn</code>) aranacağını görün.</p>
+            <h3>En Eski Atanın Doğum Yılını Gir</h3>
+            <p class="panel-hint">e-Devlet'te gördüğün en eski atanın doğum yılını yaz. 5 farklı Osmanlı sayım defterinde kaç yaşında aranacağını otomatik hesaplar.</p>
 
             <div class="field-grid">
               <div class="field">
@@ -1192,7 +1285,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
                 <input type="number" id="cal-birth-year" min="700" max="2026" value="1796">
               </div>
               <div class="field">
-                <label for="cal-scale">Girdi Takvimi</label>
+                <label for="cal-scale">Yıl Hangi Takvimde?</label>
                 <select id="cal-scale">
                   <option value="miladi" selected>Milâdî (Gregoryen)</option>
                   <option value="hicri">Hicrî (Kamerî)</option>
@@ -1204,7 +1297,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
                 <input type="number" id="cal-death-year" min="700" max="2026" value="1868" placeholder="Örn. 1868">
               </div>
               <div class="field">
-                <label for="cal-kutuk-wall">Kütük Duvarı Yılı</label>
+                <label for="cal-kutuk-wall">e-Devlet Kaydının Durduğu Dönem</label>
                 <select id="cal-kutuk-wall">
                   <option value="1882" selected>1881–83 (R. 1297 İlk Esas Kütük)</option>
                   <option value="1904">1904–05 (R. 1320 İkinci Tahrir)</option>
@@ -1212,7 +1305,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
                 </select>
               </div>
               <div class="field field-full">
-                <button type="button" class="btn-primary" id="btn-calc-calendar">Takvim &amp; Defter Yaşlarını Hesapla</button>
+                <button type="button" class="btn-primary" id="btn-calc-calendar">Yaş ve Defter Tablosunu Hesapla</button>
               </div>
             </div>
 
@@ -1272,14 +1365,14 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       <!-- BÖLÜM B: KUŞAK MATEMATİĞİ & POZ (Mi) OFSET HESAPLAYICI -->
       <section class="workbench-section" id="sec-math-mi" aria-labelledby="heading-math-mi">
         <div class="section-head">
-          <h2 id="heading-math-mi">B. Kuşak Matematiği (15–55 Yaş &amp; +ΔYıl ± 3) ve Bütçe Koruyan Poz (Mi) ↔ Varak Ofset Aracı</h2>
-          <span class="section-code">Biyolojik Kuşak Denetimi · Önce Fihrist → Nokta Atışı e-Satış</span>
+          <h2 id="heading-math-mi">2. Kuşak Kontrolü &amp; Defter Sayfa (Poz) Hesabı</h2>
+          <span class="section-code">Baba–oğul yaş farkı &amp; doğru sayfa</span>
         </div>
 
         <div class="equal-col">
           <!-- B1: Kuşak Matematiği -->
           <div class="sub-panel" id="panel-kusak" role="region" aria-label="Kuşak Matematiği Denetçisi">
-            <h3>1. Baba–Evlat Kuşak Farkı &amp; Çapraz Sayım (+ΔYıl ± 3)</h3>
+            <h3>1. Baba–Oğul Yaş Tutarlılığı Kontrolü</h3>
             <p class="panel-hint">15–55 yaş dışı baba-evlat eşleşmelerini ve sayımlar arası yaş sapmalarını otomatik yakalar.</p>
 
             <div class="field-grid">
@@ -1318,7 +1411,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
 
           <!-- B2: Mi <-> Varak Ofset Hesaplayıcı -->
           <div class="sub-panel" id="panel-mi-offset" role="region" aria-label="Poz Mi ve Varak Ofset Hesaplayıcı">
-            <h3>2. Bütçe Koruyan Poz (Mi) ↔ Varak (vr.) Ofset Hesaplayıcı</h3>
+            <h3>2. Devlet Arşivleri Sayfa (Poz) Hesaplayıcı</h3>
             <p class="panel-hint">300 sayfalık defteri toptan satın almayın! Fihristten okunan tek bir örnek eşleşmeyle tam köy poz aralığını bulun.</p>
 
             <div class="field-grid">
@@ -1372,15 +1465,15 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       <!-- BÖLÜM C: FONETİK VARYANT MATRİSİ & İNTERAKTİF KANITLI SOY AĞACI (SVG) -->
       <section class="workbench-section" id="sec-variants-tree" aria-labelledby="heading-variants-tree">
         <div class="section-head">
-          <h2 id="heading-variants-tree">C. Osmanlıca Köy / Lakap Fonetik Varyant Matrisi &amp; İnteraktif Kanıtlı Soy Ağacı (SVG)</h2>
-          <span class="section-code">k/g/ğ · t/d · b/p · c/ç · -oğulları/-zâde/-gil · 1:1 Kanıt Rozetli Şecere</span>
+          <h2 id="heading-variants-tree">3. Eski İsim Yazımları &amp; Canlı Soy Ağacı</h2>
+          <span class="section-code">Katalog arama varyantları &amp; canlı çizim</span>
         </div>
 
         <div class="two-col">
           <!-- Sol Sütun: Varyant Matrisi + Ata Ekleme Formu -->
           <div>
             <div class="sub-panel" id="panel-variants" role="region" aria-label="Osmanlıca Fonetik Varyant Üretici">
-              <h3>1. Osmanlıca Yer &amp; Lakap Varyant Matrisi</h3>
+              <h3>1. Eski Köy ve Soyadı Yazımlarını Çıkar</h3>
               <p class="panel-hint">Arap harfli imladan Latin katalog özetlerine geçişteki ses nöbetleşmelerini ve hazır DAB sorgularını üretir.</p>
 
               <div class="field-grid">
@@ -1416,7 +1509,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
             </div>
 
             <div class="sub-panel top-gap-md" id="panel-add-node" role="region" aria-label="Soy Ağacına Ata veya Hane Kaydı Ekle">
-              <h3>2. Soy Ağacına Kanıtlı Ata / Hane Düğümü Ekle</h3>
+              <h3>2. Soy Ağacına Yeni Kişi Ekle</h3>
               <p class="panel-hint">Kişisel T.C. kimlik bilgisi girmeden arşiv defterindeki hane ve kaynak künyesini ekleyin.</p>
 
               <div class="field-grid">
@@ -1528,8 +1621,8 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       <!-- BÖLÜM D: DALGA RAPORU, MERMAID VE JSON DIŞA AKTARIM -->
       <section class="workbench-section" id="sec-export" aria-labelledby="heading-export">
         <div class="section-head">
-          <h2 id="heading-export">D. Tek Tıkla Dalga Raporu (Markdown) + Mermaid Kodu + JSON Dışa Aktarım</h2>
-          <span class="section-code">crop_and_verify.py lineage-tree &amp; verify-citations Uyumlu</span>
+          <h2 id="heading-export">4. Araştırma Notlarını Dışa Aktar</h2>
+          <span class="section-code">Markdown · Mermaid · JSON</span>
         </div>
 
         <div class="export-toolbar">
@@ -1552,8 +1645,8 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       <!-- BÖLÜM E: TARAYICI İÇİ 1:1 PALEOGRAFYA VARAK & SATIR BÜYÜTECİ (<canvas>) -->
       <section class="workbench-section" id="sec-paleography" aria-labelledby="heading-paleography">
         <div class="section-head">
-          <h2 id="heading-paleography">E. Tarayıcı İçi 1:1 Paleografya Varak &amp; Satır Büyüteci (&lt;canvas&gt;)</h2>
-          <span class="section-code">Sağ/Sol Varak Ayırıcı · Mavi Filigran Bastırma · 1x–6x Piksel Kesit · ≤25 MB / ≤36 MP Korumalı</span>
+          <h2 id="heading-paleography">5. Arşiv Belgesi Büyüteci &amp; Filigran Temizleyici</h2>
+          <span class="section-code">Devlet Arşivleri görüntüsü yükle, yakınlaştır, oku</span>
         </div>
 
         <div class="callout callout-forest" id="paleo-status-banner" aria-live="polite"></div>
@@ -1565,7 +1658,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
           </div>
           <div class="field">
             <label for="btn-load-sample-varak">Sentetik Kurgusal Örnek</label>
-            <button type="button" class="btn-primary" id="btn-load-sample-varak">Örnek NFS.d Varağı Çiz</button>
+            <button type="button" class="btn-primary" id="btn-load-sample-varak">Örnek Belge Göster</button>
           </div>
           <div class="field">
             <label for="paleo-varak-mode">Çift Sayfa Varak Ayırıcı</label>
@@ -1649,8 +1742,8 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
       <!-- BÖLÜM F: BASKIYA HAZIR AİLE & KÖY TARİHÇESİ KİTAPÇIĞI (ORTSGESCHICHTE & @media print) -->
       <section class="workbench-section" id="sec-booklet" aria-labelledby="heading-booklet">
         <div class="section-head">
-          <h2 id="heading-booklet">F. Baskıya Hazır "Aile &amp; Köy Tarihçesi Kitapçığı" (Ortsgeschichte &amp; PDF / HTML)</h2>
-          <span class="section-code">Vilâyet → Sancak → Kazâ → Nâhiye → Karye · Kuşak Sentezi · @media print · Katı CSP</span>
+          <h2 id="heading-booklet">6. Yazdırılabilir Aile &amp; Köy Kitapçığı</h2>
+          <span class="section-code">Yazdır (PDF) veya tek dosya HTML indir</span>
         </div>
 
         <div class="sub-panel booklet-controls-panel" role="region" aria-label="Kitapçık Yapılandırma ve Baskı Kontrolleri">
@@ -1694,7 +1787,7 @@ button.btn-danger { color: #8B2635 !important; border-bottom-color: #8B2635 !imp
 
           <div class="export-toolbar top-gap-sm">
             <div class="action-row">
-              <button type="button" class="btn-primary" id="btn-build-booklet">Kitapçık Önizlemesini Oluştur / Güncelle</button>
+              <button type="button" class="btn-primary" id="btn-build-booklet">Kitapçığı Oluştur / Güncelle</button>
               <button type="button" class="btn-secondary" id="btn-print-booklet">🖨️ Kitapçığı Yazdır / PDF Kaydet</button>
               <button type="button" class="btn-secondary" id="btn-download-booklet-html">Bağımsız Çevrimdışı Kitapçık HTML İndir</button>
             </div>
