@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ChdBVCFzWiUSQUrAbOBQb889pxGQp8hc7WeqahqBpPc='; style-src 'sha256-Pti/ZYf1F0LQ6qCwu4GdX2jVFR8nAgjyoGzAH19Xfn8='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QozlRFW5syMo7/+VT01G/+0jRaRcsNSuM94HnQ7Ocr0='; style-src 'sha256-Pti/ZYf1F0LQ6qCwu4GdX2jVFR8nAgjyoGzAH19Xfn8='; img-src 'self' data: blob:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Şecere &amp; Osmanlı Arşivi Doğrulama Atölyesi v2 — Devlet Arşivleri Soykütüğü</title>
   <meta name="description" content="Hicrî/Rûmî-Milâdî takvim ve nüfus yaş beklentisi motoru, kuşak matematiği, Mi/varak ofset, 1:1 paleografya varak ve satır büyüteci (canvas) ve baskılık aile-köy tarihçesi kitapçığı atölyesi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231d4d57'/%3E%3Cpath d='M16 18h32v4H16zm4 10h24v3H20zm-4 9h32v3H16zm6 9h20v4H22z' fill='%23f5efe2'/%3E%3C/svg%3E">
@@ -5079,6 +5079,30 @@ pre { max-width: 100% !important; overflow-x: auto !important; white-space: pre-
           hBook: "6. Yazdırılabilir Aile & Köy Kitapçığı",
           pdfOk: "Dosya okundu ve araçlar otomatik dolduruldu: ",
           pdfNoText: "Bu PDF taranmış görsel içeriyor veya şifreli olabilir; metni kopyalayıp aşağıdaki kutuya yapıştırın.",
+          lead: "e-Devlet soy ağacın genelde 1880'lerde durur. Bu araçla en eski atanın 1831–1905 Osmanlı sayımlarında kaç yaşında görüneceğini hesapla, eski isim yazımlarını çıkar, indirdiğin arşiv belgesini yakınlaştırıp oku ve yazdırılabilir aile kitapçığı hazırla.",
+          m1Desc: "Statik web sayfası tarayıcı güvenliği (CORS & connect-src 'none') nedeniyle Devlet Arşivleri'ne kendi başına giremez. Kendi Chrome'unda katalog.devletarsivleri.gov.tr girişini yap, devlet-arsivleri-soykutugu skill'iyle e-Devlet PDF'ini ajana ver — fihrist ve defter taramasını ajan otomatik yürütsün.",
+          m1Prompt: "1) Chrome'da katalog.devletarsivleri.gov.tr girişini yaptım.\n2) e-Devlet Alt-Üst Soy PDF'imi ekliyorum.\n3) devlet-arsivleri-soykutugu skill'iyle 1500'lere kadar kanıtlı soy ağacı çıkar.",
+          m2Desc: "Verin cihazından çıkmaz; yapıştırdığın metinden en eski doğum yılı, köy ve soyadı otomatik çıkarılıp aşağıdaki araçlara doldurulur.",
+          calCode: "Hicrî / Rûmî / Milâdî çevirici",
+          calH3a: "En Eski Atanın Doğum Yılını Gir",
+          calHintA: "e-Devlet'te gördüğün en eski atanın doğum yılını yaz. 5 farklı Osmanlı sayım defterinde kaç yaşında aranacağını otomatik hesaplar.",
+          calLblYear: "Doğum Yılı",
+          calLblScale: "Yıl Hangi Takvimde?",
+          calLblDeath: "Vefat Yılı (Opsiyonel)",
+          calLblWall: "e-Devlet Kaydının Durduğu Dönem",
+          calBtnCalc: "Yaş ve Defter Tablosunu Hesapla",
+          calH3b: "Hızlı Defter Tarih / Sene Çevirici",
+          calHintB: "Defterde yazan yılı (örn. 1256, 1260, 1293 veya [1]256 için 256) anında çevirin.",
+          calLblDocYear: "Defterde Okunan Sene",
+          calLblDocAge: "Kayıtlı Yaş (Sinn, Ops.)",
+          statMiladi: "Milâdî Doğum",
+          statHicri: "Hicrî (Kamerî)",
+          statRumi: "Rûmî (Malî)",
+          thSeries: "Defter Serisi & Fon Kodu",
+          thPeriod: "Dönem",
+          thAge: "Beklenen Sinn (±3 Pay)",
+          thDesc: "Eşkâl / Çağ",
+          thStrat: "Arama Stratejisi",
         },
         en: {
           pageTitle: "Ottoman Archives Genealogy Atelier",
@@ -5112,6 +5136,30 @@ pre { max-width: 100% !important; overflow-x: auto !important; white-space: pre-
           hBook: "6. Printable Family & Village Booklet",
           pdfOk: "File parsed and tools auto-filled: ",
           pdfNoText: "No readable text layer found in this PDF (it may be scanned/encrypted). Paste copied text into the box below.",
+          lead: "Turkish e-Devlet lineage charts usually stop around the 1880s. Compute your oldest ancestor's expected age in 1831–1905 Ottoman censuses, generate historical name variants, inspect archival folios with a watermark filter, and prepare a printable family booklet.",
+          m1Desc: "Because of browser security (CORS & connect-src 'none'), a static page cannot log into the State Archives directly. Sign in to katalog.devletarsivleri.gov.tr in Chrome and pass your e-Devlet PDF to your AI agent with the devlet-arsivleri-soykutugu skill to automate catalog & register scanning.",
+          m1Prompt: "1) I signed into katalog.devletarsivleri.gov.tr in Chrome.\n2) Attaching my e-Devlet lineage PDF.\n3) Trace my verified family tree back to the 1500s using the devlet-arsivleri-soykutugu skill.",
+          m2Desc: "Your data never leaves this browser; upload an e-Devlet PDF/TXT or paste text to auto-extract the earliest birth year, village, and surname into the tools below.",
+          calCode: "Hijri / Rumi / Gregorian converter",
+          calH3a: "Enter Oldest Ancestor's Birth Year",
+          calHintA: "Enter the birth year of your earliest ancestor on e-Devlet. Expected ages across 5 Ottoman census registers are calculated automatically.",
+          calLblYear: "Birth Year",
+          calLblScale: "Source Calendar",
+          calLblDeath: "Death Year (Optional)",
+          calLblWall: "Period Where e-Devlet Stops",
+          calBtnCalc: "Calculate Ages & Census Table",
+          calH3b: "Quick Register Year Converter",
+          calHintB: "Convert a year written on an archival register (e.g., 1256, 1260, 1293, or 256 for [1]256) immediately.",
+          calLblDocYear: "Year Read in Register",
+          calLblDocAge: "Recorded Age (Sinn, Opt.)",
+          statMiladi: "Gregorian Birth",
+          statHicri: "Hijri (Lunar)",
+          statRumi: "Rumi (Fiscal)",
+          thSeries: "Register Series & Fond Code",
+          thPeriod: "Period",
+          thAge: "Expected Age (±3)",
+          thDesc: "Stage / Profile",
+          thStrat: "Search Strategy",
         },
       };
 
@@ -5156,6 +5204,35 @@ pre { max-width: 100% !important; overflow-x: auto !important; white-space: pre-
         setText("heading-export", d.hExp);
         setText("heading-paleography", d.hPal);
         setText("heading-booklet", d.hBook);
+        setText(".header-lead", d.lead, true);
+        const entryDescs = document.querySelectorAll(".entry-desc");
+        if (entryDescs[0]) entryDescs[0].textContent = d.m1Desc;
+        if (entryDescs[1]) entryDescs[1].textContent = d.m2Desc;
+        setText("auto-prompt-preview", d.m1Prompt);
+        setText("#sec-calendar .section-code", d.calCode, true);
+        const calH3s = document.querySelectorAll("#sec-calendar .sub-panel h3");
+        if (calH3s[0]) calH3s[0].textContent = d.calH3a;
+        if (calH3s[1]) calH3s[1].textContent = d.calH3b;
+        const calHints = document.querySelectorAll("#sec-calendar .sub-panel .panel-hint");
+        if (calHints[0]) calHints[0].textContent = d.calHintA;
+        if (calHints[1]) calHints[1].textContent = d.calHintB;
+        setText('label[for="cal-birth-year"]', d.calLblYear, true);
+        setText('label[for="cal-scale"]', d.calLblScale, true);
+        setText('label[for="cal-death-year"]', d.calLblDeath, true);
+        setText('label[for="cal-kutuk-wall"]', d.calLblWall, true);
+        setText("btn-calc-calendar", d.calBtnCalc);
+        setText('label[for="doc-raw-year"]', d.calLblDocYear, true);
+        setText('label[for="doc-raw-age"]', d.calLblDocAge, true);
+        const statLabels = document.querySelectorAll("#cal-equivalents .stat-label");
+        if (statLabels[0]) statLabels[0].textContent = d.statMiladi;
+        if (statLabels[1]) statLabels[1].textContent = d.statHicri;
+        if (statLabels[2]) statLabels[2].textContent = d.statRumi;
+        const calThs = document.querySelectorAll("#sec-calendar table thead th");
+        if (calThs[0]) calThs[0].textContent = d.thSeries;
+        if (calThs[1]) calThs[1].textContent = d.thPeriod;
+        if (calThs[2]) calThs[2].textContent = d.thAge;
+        if (calThs[3]) calThs[3].textContent = d.thDesc;
+        if (calThs[4]) calThs[4].textContent = d.thStrat;
       }
 
       /* === Zero-Dependency Client-Side PDF/TXT Text Extractor === */
